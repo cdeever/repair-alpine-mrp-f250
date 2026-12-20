@@ -38,6 +38,22 @@ See [Possible Failure Modes]({{< relref "/docs/diagnostics/failure-modes" >}}) f
 | Do the fitted FETs have exposed metal tabs? | Bare tabs on the shared heatsink short the two primary ends together | |
 | Were the FETs clamped to the heatsink during the last test? | A TO-220 in free air overheats at a few watts | |
 
+## Bench Supply for This Repair
+
+The bench supply is a Mastech-branded dual-output version of the HY3005 (the single HY3005 is 0–30V, 0–5A), most likely an HY3005D-2: two 0–30V, 0–5A channels. **Exact model not yet confirmed.** Dual units in this family also exist at 3A per channel (HY3003D-2), so read the label before relying on a figure. The plan below works with either.
+
+| Stage | Needs | Dual 0–30V supply |
+|-------|-------|-------------------|
+| Phase 5, FETs removed | Under 0.3A at 14.4V | Yes, one channel |
+| Stage A back-feed | ± rails, 0.5A limit per rail | Yes: the two channels in series, junction to GND. Use the supply's series/tracking mode if it has one, otherwise wire the channels in series by hand and set each separately |
+| Stages C and D, first power-up and idle | 0.5–1.2A plus start-up inrush; limit at 3A or more | Yes: one channel with its current limit at maximum. If the channels are 3A, use parallel mode if the supply has it |
+| Phase 10–11, rails and signal with no load | About 1A | Yes |
+| Phase 12.1, 1W per channel | 2–3A | Yes with a 5A channel or parallel mode; marginal on a single 3A channel |
+| Phase 12.2, 10W per channel | 8–12A | No: fused car battery |
+| Phase 12.3 and 13, full power | 18 ±5A | No: fused car battery |
+
+To confirm before use: note the exact model number, the per-channel current rating, and whether the front panel has series/parallel (tracking) switches. Check that a channel's current knob is turned fully up before Stage C; the last attempt failed because the supply was current-limiting.
+
 ## Pre-Test Setup
 
 - [ ] Remove Q903, Q904, Q905, Q906 (switching FETs)
@@ -364,7 +380,7 @@ Use the powered voltages from [Terminal Voltages]({{< relref "/docs/diagnostics/
 
 ### Stage A: Optional Back-Feed of the Amplifier Side (FETs Still Out)
 
-This needs a dual (±) bench supply, or two separate supplies or batteries in series with the junction on GND; ±12V is enough. It proves the output stages, regulators and preamp are healthy without running the converter.
+This needs a dual (±) bench supply (see "Bench Supply for This Repair" above), or two separate supplies or batteries in series with the junction on GND; ±12V is enough. It proves the output stages, regulators and preamp are healthy without running the converter.
 
 1. Leave the power terminals disconnected.
 2. Connect the dual supply to +23V (C806 positive), -23V (C807 negative) and GND.
