@@ -107,7 +107,7 @@ DC offset should be **less than 50mV** at the speaker terminals.
 | Cause | Likely Failed Component |
 |-------|------------------------|
 | Mismatched transistors | Q153/Q154 differential pair |
-| Failed bias components | R154, R155, R156 |
+| Failed bias components | Q157, Q158, R165, R166 |
 | DC leaking from preamp | Check preamp coupling caps |
 | Failed output transistor | Leaky junction |
 
@@ -128,15 +128,15 @@ DC offset should be **less than 50mV** at the speaker terminals.
 - May eventually smoke or fail
 
 ### Causes
-- Failed bias transistor (Q158)
-- Damaged thermistor
+- Failed bias transistor (Q157 or Q158) or resistor (R165, R166)
 - Incorrect replacement parts
 
 ### Diagnosis
 
-1. Measure quiescent (idle) current
-2. Normal: ~50-100mA per channel
-3. If much higher, bias circuit has a problem
+1. Measure the voltage across each half of R170 (0.1Ω) with no signal
+2. Normal: a few mV at most. The manual's voltages (±0.5V on the output bases, 0V on the emitters) show the output transistors almost off at idle
+3. Measure between the Q159 and Q160 bases: about 2.2V. Much higher means the bias circuit is open
+4. A short test in circuit does not find this fault; it only appears with the rails powered. See Stage A in the [Test Plan]({{< relref "/docs/diagnostics/test-plan" >}})
 
 ---
 

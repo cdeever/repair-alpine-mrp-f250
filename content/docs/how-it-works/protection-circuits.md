@@ -65,8 +65,8 @@ digraph protection_system {
 
 **Components:**
 - Q163/Q263/Q363/Q463 (2SC2412K) - Current sense transistors
-- R168/R268/R368/R468 (2.2Ω) - Current sense resistors
-- R169/R269/R369/R469 (2.2Ω) - Current sense resistors
+- R170/R270/R370/R470 (0.1Ω × 2) - Emitter resistors, used as the current sense
+- R171, R172 etc. (1kΩ) - Feed the sense voltage to Q163
 
 **Operation:**
 - Emitter resistors in the output stage develop a voltage proportional to current
@@ -211,4 +211,4 @@ D920 is the blue power LED on the separate LED board; it is not part of the prot
 
 1. **Failed protection transistors** - Check Q922–Q930 against the voltage table above
 2. **Failed thermistors** - Test resistance (100K @ 25°C)
-3. **Open sense resistors** - Check R168/R169 etc.
+3. **Open sense resistors** - Check R170 (0.1Ω × 2), R171/R172 etc.

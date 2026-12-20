@@ -1,0 +1,238 @@
+---
+title: "Possible Failure Modes"
+weight: 1
+---
+
+# Possible Failure Modes for This Unit
+
+This page lists every fault that could explain what has been observed so far, what argues for and against each one, and the test that settles it. It feeds the [Test Plan]({{< relref "/docs/diagnostics/test-plan" >}}).
+
+The ratings are judgement based on the schematic and the symptoms, not measurements. They should be revised as test results come in.
+
+## What Is Known
+
+| # | Observation | Confidence |
+|---|-------------|------------|
+| 1 | Smoked on power-up (first event) | Certain |
+| 2 | Two of the four original switching FETs were found shorted: the two next to the power terminal, **Q903 and Q905 (side A)** | Certain |
+| 3 | All four FETs replaced; smoked again (second event) | Certain |
+| 4 | During the second event the bench supply, set to 12V, fell to 8V at about 1.2A | Certain |
+| 5 | No visible damage on the PCB | As inspected so far |
+| 6 | IC920 produces pulses | Reported; test point not recorded |
+| 7 | Output transistors show no shorts in circuit | Short test only. **Not tested out of circuit, not tested under voltage** |
+| 8 | B+ to GND resistance rises, then falls | Not conclusive; capacitors charging and semiconductor junctions both affect this reading |
+
+## What Is Not Known
+
+| Question | Why it matters |
+|----------|----------------|
+| Which part smoked in each event? | The single most useful fact. See "If You Can Find What Smoked" below |
+| Which FETs were fitted as replacements? | Threshold voltage, package insulation, genuine or not |
+| Were they clamped to the heatsink for the second event? | A TO-220 in free air overheats at a few watts |
+| What was the bench supply current limit? | The amplifier idles at 0.5–1.2A when healthy |
+| Was any current drawn with the FETs removed? | Separates converter faults from everything else |
+| What was connected when it first failed? | A shorted speaker lead or wrong load points at the output stage as the origin |
+
+## The Shorted Pair Was Side A (Q903 + Q905)
+
+The parts layout (manual page 7, component side) shows the devices along the heatsink edge in this order:
+
+| Position | Q802 | Q801 | D803 | D802 | Q904 | Q906 | Q903 | Q905 | (power terminal CN921) |
+|----------|------|------|------|------|------|------|------|------|------|
+| Side | | | | | B | B | A | A | |
+
+The two FETs of each side sit next to each other. The shorted originals were the two next to the power terminal: Q903 and Q905, side A, which connects to T901 pin 1 and is driven through R905, D901 and Q901.
+
+What this does and does not tell us:
+
+- **Both FETs of a pair failed together.** The two are in parallel, so if only one had been weak it would have shorted and protected its partner. Both shorting suggests the pair was overstressed together (overcurrent, or overheating in partial conduction) rather than one defective part.
+- **The other side survived.** That is expected in most scenarios, because once one side shorts the supply collapses or a fuse opens. It is not strong evidence that the surviving side was healthy.
+- **It slightly favours a one-sided fault** (B3: the other side not driving, so the working side carries the saturation current; or a turn-off or gate fault on the failed side) over a symmetrical one, but not decisively.
+- **Practical use:** the side A gate parts took the gate-to-drain short and are the first parts to check: R909 and R911 (2.2Ω), R905, D901, Q901, and the IC920 output that feeds them. Also check snubber R915/C901 on that drain node. Then compare side A's gate waveforms against side B's in Phase 5.4; side B is the reference, but if side B has no drive at all, that is the original cause.
+
+## Two Events, Possibly Two Causes
+
+The first event destroyed two FETs. The second happened with new FETs on a current-limited supply delivering about 10W. They may share a cause, or the second may be collateral damage from the first (for example a gate resistor opened by a shorted FET) or a product of the test conditions. Each failure mode below says which event it can explain.
+
+## Summary
+
+| ID | Failure mode | Explains event | Fit | Deciding test |
+|----|--------------|----------------|-----|---------------|
+| A1 | Supply current limit below normal idle | 2 | Strong | Staged power-up, Stage C |
+| A2 | Replacement FETs not on the heatsink | 2 | Strong if true | Answer the question |
+| A3 | Replacement FETs unsuitable (standard threshold, counterfeit) | 2 | Moderate | Identify the part; gate voltage vs datasheet |
+| A4 | Uninsulated FET tabs on the heatsink | 2 | Weak to moderate | B+ to heatsink resistance, Stage B |
+| A5 | Rework fault at the FET pads | 2 | Moderate | Phase 0.1, Stage B |
+| B1 | Open 2.2Ω gate resistor (R909–R912) | 2 | Strong | Phase 1.1, Phase 5.4 |
+| B2 | Turn-off transistor Q901 or Q902 not working | 1 and 2 | Strong | Phase 5.4 with 10nF |
+| B3 | One side has no drive (D901/D902, R905/R906, Q901/Q902 shorted, IC920 output) | 1 and 2 | Moderate to strong | Phase 5.3, Phase 5.4 |
+| B4 | IC920 timing or soft-start fault (C927, R927, C926) | 1 and 2 | Weak to moderate | Phase 5.2, Phase 5.3 |
+| C1 | Snubber capacitor shorted (C901 or C902) | 2 | Moderate | Phase 0.3, Phase 1.1 |
+| C2 | Primary capacitors C905/C906 failed | 1 | Weak | Visual, ESR if available |
+| D1 | Shorted or leaky secondary rectifier (D801–D803, D808) | 1 and 2 | Moderate | Phase 2 |
+| D2 | Output stage fault not visible to a short test | 1 and 2 | Moderate to strong | Phase 3.1, Stage A |
+| D3 | Other rail load: regulator, op-amp, filter capacitor | 1 and 2 | Weak to moderate | Phase 3, Stage A |
+| E1 | Transformer T901 shorted turns | 1 and 2 | Moderate | Phase 4, then Stage C by elimination |
+
+---
+
+## A. Test Conditions and Replacement Parts
+
+These need no further fault on the board. Rule them out first because they cost nothing to check.
+
+### A1. Supply Current Limit Below Normal Idle
+
+- **Mechanism:** The manual gives 0.5–1.2A with no signal at 14.4V, plus start-up inrush into about 3000µF of secondary capacitance. A supply limited near that figure drops its voltage. The gate drive is about 2V below the supply, so at 8V the gates see roughly 6V.
+- **For:** The observed 1.2A is the top of the normal idle range. The supply sagged rather than collapsing to zero.
+- **Against:** A healthy unit running at 8V should not smoke on its own. Something still dissipated enough to burn, so this is probably a contributing condition, not the whole story.
+- **Test:** Stage C of the staged power-up, with the supply limit at 3A or more.
+
+### A2. Replacement FETs Not on the Heatsink
+
+- **Mechanism:** Even correct switching loss is too much for a bare TO-220 package for more than a short time; in partial conduction it overheats in seconds.
+- **For:** Would explain smoke at only 10W with nothing visibly burned on the board.
+- **Against:** None until the question is answered.
+- **Test:** Recall how the board was set up. Look for heat discoloration on the FET bodies.
+
+### A3. Unsuitable Replacement FETs
+
+- **Mechanism:** The original 2SK3662 is a logic-level part. A standard-threshold part (2–4V) is only partly on with 6V of gate drive. Counterfeit parts may have far higher on-resistance or gate charge than marked.
+- **For:** Common in this kind of repair; fits "hot at low power".
+- **Against:** At a full 14.4V the gate drive is about 12V, enough for most parts, so this alone would not explain a failure on a stiff supply.
+- **Test:** Read the part number, check the datasheet threshold, on-resistance at 4.5V drive and total gate charge.
+
+### A4. Uninsulated Tabs on the Heatsink
+
+- **Mechanism:** All four FETs share one heatsink. Metal tabs are the drain, so bare tabs join the two ends of the primary together and the transformer is shorted.
+- **For:** A classic cause of instant failure after FET replacement.
+- **Against:** This is close to a dead short. The supply would be expected to fall well below 8V. Only applies if the FETs were on the heatsink at all.
+- **Test:** Stage B checklist: B+ terminal to heatsink must not read near 0Ω.
+
+### A5. Rework Fault
+
+- **Mechanism:** Solder bridge between gate and drain pads, lifted gate pad, or cracked joint from removing the originals.
+- **Test:** Magnified inspection; gate pad to GND reads about 470Ω on all four with the FETs fitted.
+
+---
+
+## B. Gate Drive
+
+Damage here is the usual consequence of a FET shorting gate to drain, which puts battery voltage back into the gate network. Two FETs shorted in the first event, so this group is the most likely place for collateral damage.
+
+### B1. Open Gate Resistor (R909–R912)
+
+- **Mechanism:** Each gate has its own 2.2Ω, 1/10W resistor. If it is open, that gate floats. The gate then follows the drain through the FET's internal capacitance and the FET conducts partly, dissipating heavily.
+- **For:** Small parts that open without visible marks. Directly downstream of the FETs that shorted. One FET in partial conduction fits a modest current and a hot part.
+- **Against:** Nothing so far.
+- **Test:** Phase 1.1 (ohms from each gate pad to the gate bus). Phase 5.4 (no waveform on one pad).
+
+### B2. Turn-Off Transistor Not Working (Q901 or Q902)
+
+- **Mechanism:** These PNP transistors discharge the gates at turn-off. Without one, the gates on that side discharge through 470Ω, which takes several microseconds against a dead time of a fraction of a microsecond. Both sides conduct together for part of every cycle.
+- **For:** Explains repeated FET failure. Could be the original cause as well as the second event. A DMM diode test in circuit can pass a weak or intermittently open part.
+- **Against:** Nothing so far.
+- **Test:** Phase 5.4 with a 10nF capacitor on the gate pad: look at the falling edge.
+
+### B3. One Side Has No Drive
+
+- **Mechanism:** Open D901/D902 or R905/R906, a turn-off transistor shorted emitter to collector, or a dead IC920 output. Only one side switches, the core is magnetized in one direction only, and it saturates. Current in the working side becomes very large.
+- **For:** Both originally shorted FETs were on the same side. With one side not driving, the FETs that fail are on the side that is still switching.
+- **Against:** "IC920 produces pulses" argues against a dead IC output, but only if both pins 9 and 10 were checked.
+- **Test:** Phase 5.3 and 5.4: equal amplitude on all four gate pads.
+
+### B4. Timing or Soft-Start Fault
+
+- **Mechanism:** Wrong C927 or R927 value lowers the frequency and saturates the core. A failed C926 removes the soft start, so the converter starts at full duty into discharged capacitors.
+- **For:** The first event was "on power-up", which is when a missing soft start does its damage.
+- **Against:** These parts rarely fail.
+- **Test:** Phase 5.2 (pin 4 ramps from 5V to 0V), Phase 5.3 (about 46kHz per output).
+
+---
+
+## C. Primary Power Parts
+
+### C1. Shorted Snubber Capacitor (C901 or C902)
+
+- **Mechanism:** Each drain has 10Ω + 0.01µF to ground. If the capacitor shorts, 10Ω sits from +B to ground through the primary. At 8V that is 0.8A and over 6W in a 1/4W resistor.
+- **For:** The numbers are close to what was observed, and a small resistor is exactly the kind of part that smokes.
+- **Against:** The current would flow with the FETs removed too, and the resistor would usually show burn marks.
+- **Test:** Phase 0.3 (B+ to GND settles near 10Ω) and Phase 1.1.
+
+### C2. Primary Capacitors Failed (C905/C906)
+
+- **Mechanism:** High ESR leaves the FETs switching against an unbypassed supply through L920, causing voltage spikes.
+- **For:** Age.
+- **Against:** Usually visible (bulging) and usually gradual.
+- **Test:** Visual; ESR meter if available.
+
+---
+
+## D. Secondary Side and Loads
+
+A heavy load or short on the secondary is the usual *original* cause of FET failure in car amplifiers.
+
+### D1. Secondary Rectifier Shorted or Leaky
+
+- **Mechanism:** D802 and D803 are dual diodes. One shorted half shorts the secondary on alternate half cycles.
+- **For:** Classic companion failure to FET loss.
+- **Against:** Nothing so far; not yet tested.
+- **Test:** Phase 2, each half separately.
+
+### D2. Output Stage Fault Not Visible to a Short Test
+
+The output transistors have only been checked for shorts in circuit. That finds a dead-shorted device. It does not find any of these:
+
+| Fault | Effect when powered |
+|-------|---------------------|
+| Bias circuit fault (Q157/Q158, R165, R166 and equivalents) | Both output transistors of a channel conduct together; heavy rail current with nothing shorted when cold |
+| Driver Q159 or Q160 shorted or leaky | Output transistor driven hard on; DC at the speaker terminal; R168/R169 (2.2Ω) overheat |
+| Output transistor that breaks down only under voltage | Leakage current rises with rail voltage; invisible to a DMM |
+| Open half of emitter resistor R170 (0.1Ω × 2) | Evidence of a past overcurrent on that channel |
+| Channel oscillating | Output network resistor R179 (2.2Ω, 1/4W) overheats and smokes |
+| Voltage-amplifier stage fault (Q153–Q156) | Output pinned to one rail |
+
+- **For:** A speaker or wiring fault damaging a channel, then overloading the converter, is the most common way these amplifiers lose their FETs. It would explain both events. The R168/R169/R179 resistors are small parts that can smoke.
+- **Against:** Gross failures normally leave a measurable short, and none was found.
+- **Test:** Phase 3.1 (power-off checks per channel) and Stage A (back-feed the rails from a dual supply and measure each channel under voltage). Stage A is a better test than removing the transistors: an out-of-circuit DMM test still cannot show breakdown under voltage or a bias fault.
+
+### D3. Other Rail Loads
+
+- **Mechanism:** Shorted regulator Q801/Q802, a failed op-amp, a leaky filter capacitor, or a shorted zener D806/D807.
+- **Test:** Phase 3 rail resistances; Stage A rail currents and ±14V readings.
+
+---
+
+## E. Transformer
+
+### E1. Shorted Turns in T901
+
+- **Mechanism:** Overheating in the first event damages the winding insulation. A shorted turn loads the converter heavily at all times.
+- **For:** Explains repeat failure with everything else good.
+- **Against:** Transformers usually survive a FET failure because the fuses or FETs open first. It is unobtainable, so it should be the last part condemned.
+- **Test:** Phase 4 optional checks. Otherwise by elimination: heavy current through the series lamp in Stage C with gate drive, rectifiers, snubbers and rail loads all proven good.
+
+---
+
+## If You Can Find What Smoked
+
+| Part that smoked or is discolored | Points to |
+|-----------------------------------|-----------|
+| FET body | A1, A2, A3, B1, B2 |
+| R909–R912 (gate resistors) | A FET shorted gate to drain; replace and re-test B1 |
+| R905/R906 or Q901/Q902 | B2, B3 |
+| R915/R916 (snubber resistors) | C1, or severe ringing from B2/B3 |
+| R168/R169/R268… (2.2Ω at the output transistor bases) | D2, driver or output fault in that channel |
+| R179/R279/R379/R479 (2.2Ω near the speaker terminal) | D2, that channel oscillating |
+| R170… (0.1Ω emitter resistors) | D2, heavy output current in that channel |
+| R801/R802, R809/R810 | Fault on the ±25V rail |
+| Q801/Q802 area | D3 |
+| T901 | E1, or severe overload from any group D fault |
+| L920 or the area around C905/C906 | Sustained heavy primary current: A4, B3, D1, E1 |
+
+## Order of Work
+
+1. Answer the open questions and inspect for the smoke source (free).
+2. Power-off checks: gate network and snubbers, rectifiers, rail resistances, output stage (Phases 0–3).
+3. Powered, FETs removed: control circuit and gate waveforms (Phase 5). This clears or convicts all of group B.
+4. Back-feed the rails (Stage A). This clears or convicts D2 and D3.
+5. Fit suitable FETs on the heatsink and power up through the lamp (Stages B and C). If it still draws heavily with groups A–D cleared, E1 remains.

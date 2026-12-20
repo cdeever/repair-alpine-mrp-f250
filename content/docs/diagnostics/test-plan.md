@@ -1,6 +1,6 @@
 ---
 title: "Test Plan"
-weight: 1
+weight: 2
 ---
 
 # Diagnostic Test Plan
@@ -14,13 +14,16 @@ This test plan was developed for a specific failure case but applies to general 
 ## Symptom Summary
 
 - Smoked twice (original failure + after FET replacement)
+- The two original FETs found shorted were Q903 and Q905 (side A, next to the power terminal)
 - No visible damage on PCB
 - IC920 (PWM controller) reported producing pulses
 - With FETs installed: bench supply set to 12V fell to 8V at about 1.2A, then smoke
-- Output transistors tested OK
+- Output transistors checked in circuit for shorts only (none found); not tested out of circuit or under voltage
 - B+ to GND resistance unstable (rises then falls)
 
 {{< hint warning >}}
+See [Possible Failure Modes]({{< relref "/docs/diagnostics/failure-modes" >}}) for the full list of candidate faults and which phase tests each one.
+
 **The 8V / 1.2A reading is not a fault signature by itself.** The manual's no-signal current is 0.5–1.2A at 14.4V and the operating range is 10.5–16V. A supply limited near 1A sags on a healthy unit too. Do not repeat that test condition; use the staged power-up below.
 {{< /hint >}}
 
@@ -89,7 +92,7 @@ A steady reading near 10Ω from B+ to GND points at a shorted snubber capacitor 
 **HIGHEST PRIORITY.** Two FETs shorted in the original failure. A shorted FET puts battery voltage onto its gate, which commonly opens the 2.2Ω gate resistor and stresses the turn-off transistor.
 {{< /hint >}}
 
-Side A is Q903 + Q905. Side B is Q904 + Q906.
+Side A is Q903 + Q905. Side B is Q904 + Q906. **Side A is where the original FETs shorted, so check R909, R911, R905, D901 and Q901 first.** Physical order along the heatsink edge (component side, manual page 7): D803, D802, Q904, Q906, Q903, Q905, then the power terminal.
 
 ### 1.1 Resistors and Capacitors
 
@@ -187,6 +190,26 @@ Measure resistance from each rail to GND. Readings drift as capacitors charge; n
 - One polarity much lower than the other = leaky component on that rail
 
 Also check the regulators Q801 (2SC3421, NPN) and Q802 (2SA1358, PNP) with a diode test: two junctions of 0.5-0.7V each, no collector-emitter short.
+
+### 3.1 Output Stage, Per Channel (Power Off)
+
+The output transistors have only been short-tested so far. These checks look for damage a short test misses. Channel 1 references are shown; use 2xx, 3xx, 4xx for the others. Compare the four channels with each other: the odd one out is the suspect.
+
+| Check | CH1 | CH2 | CH3 | CH4 | Expected |
+|-------|-----|-----|-----|-----|----------|
+| R170, each half (0.1Ω × 2) | | | | | ~0.1Ω, not open |
+| R168 (2.2Ω, Q161 base) | | | | | 2.2Ω, not discolored |
+| R169 (2.2Ω, Q162 base) | | | | | 2.2Ω, not discolored |
+| R179 (2.2Ω, output network) | | | | | 2.2Ω, not discolored |
+| R167 (220Ω, between driver emitters) | | | | | 220Ω |
+| Speaker + terminal to +23V rail | | | | | High, same on all channels |
+| Speaker + terminal to -23V rail | | | | | High, same on all channels |
+| Speaker + terminal to GND | | | | | High, same on all channels |
+| Q161 / Q162 diode test (B-E, B-C) | | | | | 0.5-0.7V each, no C-E reading |
+| Q159 / Q160 diode test (B-E, B-C) | | | | | 0.5-0.7V each, no C-E reading |
+| Q157 / Q158 diode test | | | | | 0.5-0.7V each junction |
+
+A power-off test cannot show a bias fault or a transistor that leaks only under voltage. Stage A below tests for those. Remove output transistors for out-of-circuit testing only on a channel that reads differently from the others here or in Stage A.
 
 ---
 
@@ -339,17 +362,20 @@ Use the powered voltages from [Terminal Voltages]({{< relref "/docs/diagnostics/
 
 ### Stage A: Optional Back-Feed of the Amplifier Side (FETs Still Out)
 
-This needs a dual (±) bench supply. It proves the output stages, regulators and preamp are healthy without running the converter.
+This needs a dual (±) bench supply, or two separate supplies or batteries in series with the junction on GND; ±12V is enough. It proves the output stages, regulators and preamp are healthy without running the converter.
 
 1. Leave the power terminals disconnected.
 2. Connect the dual supply to +23V (C806 positive), -23V (C807 negative) and GND.
-3. Set the current limit to 0.5A per rail. Raise both rails together from 0V to ±20V.
+3. Set the current limit to 0.5A per rail. Raise both rails together from 0V to ±20V (or as high as the supplies allow), watching the current as the voltage rises. A current that climbs steeply with voltage means something is breaking down or a channel is conducting.
 
 | Check | Expected | Actual | Pass/Fail |
 |-------|----------|--------|-----------|
 | Current per rail at ±20V | Well under 0.5A, similar on both rails | | |
 | +14V / -14V rails | About ±14V | | |
 | DC at each speaker terminal | Near 0V (the mute and protection circuits are unpowered, so judge only gross faults) | | |
+| Voltage across each half of R170, R270, R370, R470 | A few mV at most (manual voltages show the output transistors almost off at idle) | | |
+| Voltage between Q159 and Q160 bases, each channel | About 2.2V (+1.1V and -1.1V to GND) | | |
+| Output and driver transistor temperature | Cold | | |
 | Anything heating | No | | |
 
 ### Stage B: Fit the FETs

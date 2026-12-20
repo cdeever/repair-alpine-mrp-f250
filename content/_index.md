@@ -40,17 +40,18 @@ This guide was developed while diagnosing a specific failure:
 
 **Symptoms:**
 - Amplifier smoked on power-up (twice)
-- Original 2 of 4 DC/DC converter FETs tested shorted
+- Original 2 of 4 DC/DC converter FETs tested shorted (Q903 and Q905, the same-side pair next to the power terminal)
 - After replacing all 4 FETs, unit smoked again
 - No visible damage on PCB
-- Output transistors tested OK
+- Output transistors checked in circuit for shorts only (none found); not tested out of circuit
 - IC920 (PWM controller) verified producing correct pulses
 - Bench supply set to 12V fell to 8V at ~1.2A, then smoke
 
 **Diagnosis in Progress:**
 - The 8V / 1.2A reading is not conclusive: the manual's normal idle current is 0.5–1.2A, so a supply limited near 1A sags on a healthy unit
 - First checks: the gate network (R909–R912, D901/D902, Q901/Q902) and snubbers, gate waveforms with the FETs removed, and whether the replacement FETs are logic-level, insulated and on the heatsink
-- Then: secondary rectifiers, rail loads, and last the transformer
+- Then: secondary rectifiers, rail loads, the output stages under voltage, and last the transformer
+- See [Possible Failure Modes]({{< relref "/docs/diagnostics/failure-modes" >}}) for the full list of candidates
 - See the [Test Plan]({{< relref "/docs/diagnostics/test-plan" >}})
 
 ---

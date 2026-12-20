@@ -1,6 +1,6 @@
 ---
 title: "Terminal Voltages"
-weight: 2
+weight: 3
 ---
 
 # Terminal Voltage Reference

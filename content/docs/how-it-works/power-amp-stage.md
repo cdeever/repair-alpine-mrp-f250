@@ -92,7 +92,8 @@ This multi-transistor stage provides the bulk of the voltage gain.
 | Q158 | 2SC2713 | Driver |
 
 **Bias Network:**
-- R154, R155, R156: Set operating points
+- Q157 and Q158 with R165 (1.6kΩ) and R166 (1.2kΩ) set a fixed spread of about 2.2V between the driver bases (+1.1V / -1.1V). There is no bias adjustment
+- R154, R155, R156: Set operating points of the input stage
 - C152-C154: Compensation capacitors (22pF, 47pF)
 
 ### Driver Stage (Q159, Q160)
@@ -115,10 +116,14 @@ The driver stage:
 The output stage:
 - Complementary emitter-follower configuration
 - Powered from ±23V rails
-- Current sensing via emitter resistors (R168, R169 = 2.2Ω)
+- Emitter resistors: R170 (0.1Ω × 2 in one package)
+- R168, R169 (2.2Ω): in series with the output transistor bases
+- R167 (220Ω): between the driver emitters
+- R179 (2.2Ω) with C157/C158: output network at the speaker terminal
+- At idle the manual shows ±0.5V on the output bases and 0V on the emitters, so the output transistors carry almost no current with no signal
 
 **Output Current Detection:**
-- Q163 (2SC2412K) monitors output current
+- Q163 (2SC2412K) monitors the voltage across R170 through R171/R172 (1kΩ)
 - Feeds back to protection circuit
 
 ## Transistor Inventory (Per Channel)

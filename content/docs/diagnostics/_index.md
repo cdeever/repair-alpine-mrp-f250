@@ -20,6 +20,9 @@ When troubleshooting this amplifier, follow these principles:
 
 ## Available Procedures
 
+### [Possible Failure Modes]({{< relref "/docs/diagnostics/failure-modes" >}})
+Every fault that could explain the symptoms of the current repair case, with the evidence for and against each and the test that settles it.
+
 ### [Test Plan]({{< relref "/docs/diagnostics/test-plan" >}})
 Complete systematic test procedure organized by priority, based on the current failure case.
 

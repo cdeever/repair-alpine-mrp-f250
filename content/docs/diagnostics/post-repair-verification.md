@@ -1,6 +1,6 @@
 ---
 title: "Post-Repair Verification"
-weight: 4
+weight: 5
 ---
 
 # Verification Plan: Car Audio Amplifier
