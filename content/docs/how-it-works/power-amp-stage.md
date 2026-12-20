@@ -11,85 +11,86 @@ The power amplifier converts the low-level preamp signal into high-current drive
 
 Each channel is identical in design. The schematic shows channels 1-4 with components numbered in the 100s, 200s, 300s, and 400s respectively.
 
-{{< graphviz >}}
+{{< graphviz class="fit" >}}
 digraph power_amp {
-    rankdir=TB
-    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11]
-    edge [fontname="Helvetica", fontsize=9]
+    rankdir=LR
+    newrank=true
+    nodesep=0.4
+    ranksep=0.3
+    bgcolor="transparent"
+    fontname="Helvetica"
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#5f6b7a", penwidth=1.2, margin="0.1,0.07"]
+    edge [fontname="Helvetica", fontsize=9, color="#5f6b7a", fontcolor="#5f6b7a", arrowsize=0.7]
 
-    // Input/Output
-    preamp [label="From\nPreamp", fillcolor="#e8f4e8"]
-    speaker [label="To\nSpeaker", fillcolor="#d9fbd9"]
-    protection [label="From\nProtection\nCircuit", fillcolor="#fff2cc"]
+    preamp [label="From\npreamp", fillcolor="#c8e6c9"]
 
     subgraph cluster_poweramp {
-        label="POWER AMP (Per Channel)"
-        style="dashed"
-        color="#d94a4a"
+        label="POWER AMP (one channel, CH1 references)"
+        labeljust=l
+        fontsize=10
+        fontcolor="#c77700"
+        style="rounded,dashed"
+        color="#c77700"
 
-        // Signal stages
-        input [label="Input Stage\nQ151\n2SC3326", fillcolor="#d9e8fb"]
-        vas [label="Voltage Amp\nQ153-Q158\nDiff Pair + VAS", fillcolor="#d9e8fb"]
-        driver [label="Driver Stage\nQ159/Q160\n2SC2235/2SA965", fillcolor="#ffd9d9"]
-        output [label="Output Stage\nQ161/Q162\n2SC5100/2SA1908", fillcolor="#ffd9d9"]
-
-        // Mute
-        mute [label="Mute\nQ152\n2SC4207", fillcolor="#fff2cc"]
-
-        // Feedback
-        feedback [label="Feedback\nNetwork", fillcolor="#e8e8e8"]
+        mute   [label="Mute\nQ151\n2SC3326", fillcolor="#ffe0b2"]
+        input  [label="Input pair\nQ152\n2SC4207", fillcolor="#fff3e0"]
+        vas    [label="Voltage amp\nQ155, with\nQ153/Q154/Q156", fillcolor="#fff3e0"]
+        bias   [label="Bias\nQ157/Q158\nfixed", fillcolor="#fff3e0"]
+        driver [label="Drivers\nQ159/Q160", fillcolor="#fff3e0"]
+        output [label="Outputs\nQ161/Q162\nR170 0.1Ω×2", fillcolor="#fff3e0"]
+        fb     [label="Feedback\nR160, R159, C155", fillcolor="#eceff1"]
+        sense  [label="Current / offset\nsense Q163", fillcolor="#ffcdd2"]
     }
 
-    // Main signal flow
-    preamp -> input -> vas -> driver -> output -> speaker
+    speaker [label="Speaker\nterminal", fillcolor="#c8e6c9"]
+    mutein  [label="MUTE line\nfrom mute driver", fillcolor="#ffcdd2"]
+    prot    [label="To protection\ncircuits", fillcolor="#ffcdd2"]
 
-    // Feedback path
-    output -> feedback [style=dashed, dir=back]
-    feedback -> input [style=dashed]
-    feedback -> vas [style=dashed]
-
-    // Mute control
-    protection -> mute [label="mute signal"]
-    mute -> input [style=dotted, label="shunt"]
+    preamp -> input -> vas -> bias -> driver -> output -> speaker [color="#2f6fb3", penwidth=2.2, weight=10]
+    mutein -> mute [style=dashed, color="#c0392b"]
+    mute -> input [style=dashed, color="#c0392b", fontcolor="#c0392b", label="shunts input", constraint=false]
+    output -> fb [style=dashed, constraint=false]
+    fb -> input [style=dashed, constraint=false]
+    output -> sense [style=dashed, color="#c0392b", constraint=false]
+    sense -> prot [style=dashed, color="#c0392b"]
+    { rank=same; mute; input }
+    { rank=same; fb; bias }
+    { rank=same; sense; output }
 }
 {{< /graphviz >}}
 
 ## Stage-by-Stage Analysis
 
-### Input Stage (Q151)
+### Mute Transistor (Q151)
 
 **Transistor:** 2SC3326 (NPN)
 
-The input stage is a common-emitter amplifier that:
-- Accepts the signal from the preamp output buffer
-- Provides initial voltage gain
-- Sets the input impedance
+Q151 sits across the signal path at the amplifier input, after R152 (2.2kΩ). Its base is driven from the MUTE line through R153:
+- When muted: Q151 conducts and shunts the signal to ground
+- When unmuted: its base is held at about -7V, Q151 is off and the signal passes
 
-**Key Components:**
-- R151: 100K input resistor
+### Input Stage (Q152)
+
+**Transistor:** 2SC4207 (dual NPN in one package)
+
+Q152 is the differential input pair. One base takes the signal from the preamp, the other takes the feedback from the output:
+- R151: 100kΩ input resistor
 - C151: 10µF coupling capacitor
-- D151: DAN217 protection diode
-
-### Mute Stage (Q152)
-
-**Transistor:** 2SC4207 (NPN)
-
-The mute transistor shunts the signal to ground when protection circuits activate:
-- When muted: Q152 conducts, shorting the signal path
-- When unmuted: Q152 is off, signal passes through
+- R155, R156: 1kΩ collector loads
+- R157 (20kΩ) sets the pair's operating current
 
 ### Voltage Amplifier Stage (Q153-Q158)
 
-This multi-transistor stage provides the bulk of the voltage gain.
+This stage provides most of the voltage gain. The roles below are read from the schematic and the voltage table.
 
 | Transistor | Part | Function |
 |------------|------|----------|
-| Q153 | 2SC2412K | Differential input |
-| Q154 | 2SC2412K | Differential input |
-| Q155 | 2SA988F | Current source |
-| Q156 | 2SC1841F | Voltage amp |
-| Q157 | 2SC2412K | Driver |
-| Q158 | 2SC2713 | Driver |
+| Q153 | 2SC2412K | Diode-connected, feeds the input pair's loads from +25V |
+| Q154 | 2SC2412K | Diode-connected reference for the current sink |
+| Q155 | 2SA988F | Voltage amplifier |
+| Q156 | 2SC1841F | Current sink (load for Q155) |
+| Q157 | 2SC2412K | Bias |
+| Q158 | 2SC2713 | Bias |
 
 **Bias Network:**
 - Q157 and Q158 with R165 (1.6kΩ) and R166 (1.2kΩ) set a fixed spread of about 2.2V between the driver bases (+1.1V / -1.1V). There is no bias adjustment
@@ -130,14 +131,14 @@ The output stage:
 
 | Ref (CH1) | Part | Type | Function |
 |-----------|------|------|----------|
-| Q151 | 2SC3326 | NPN | Input amp |
-| Q152 | 2SC4207 | NPN | Mute switch |
-| Q153 | 2SC2412K | NPN | Diff amp |
-| Q154 | 2SC2412K | NPN | Diff amp |
-| Q155 | 2SA988F | PNP | Current source |
-| Q156 | 2SC1841F | NPN | Voltage amp |
-| Q157 | 2SC2412K | NPN | Pre-driver |
-| Q158 | 2SC2713 | NPN | Pre-driver |
+| Q151 | 2SC3326 | NPN | Mute switch |
+| Q152 | 2SC4207 | Dual NPN | Input pair |
+| Q153 | 2SC2412K | NPN | Diode-connected, input pair supply |
+| Q154 | 2SC2412K | NPN | Current sink reference |
+| Q155 | 2SA988F | PNP | Voltage amp |
+| Q156 | 2SC1841F | NPN | Current sink |
+| Q157 | 2SC2412K | NPN | Bias |
+| Q158 | 2SC2713 | NPN | Bias |
 | Q159 | 2SC2235 | NPN | Driver (+) |
 | Q160 | 2SA965 | PNP | Driver (-) |
 | Q161 | 2SC5100 | NPN | Output (+) |

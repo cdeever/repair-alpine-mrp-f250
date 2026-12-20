@@ -32,7 +32,7 @@ digraph MRP_F250 {
 
         inputs  [label="Inputs\nRCA or\nspeaker level", fillcolor="#e3f2fd"]
         preamp  [label="Preamp\ngain · bass EQ\nfilters\nIC501–IC518", fillcolor="#e3f2fd"]
-        mute    [label="Mute\nQ152–Q452", fillcolor="#ffe0b2"]
+        mute    [label="Mute\nQ151–Q451", fillcolor="#ffe0b2"]
         drivers [label="Voltage amp\nand drivers", fillcolor="#fff3e0"]
         outputs [label="Output\ntransistors\nQ161/Q162 …", fillcolor="#fff3e0"]
         spk     [label="Speaker\nterminals", fillcolor="#c8e6c9"]
@@ -49,9 +49,9 @@ digraph MRP_F250 {
         style="rounded,dashed"
         color="#c0392b"
 
-        mutedrv [label="Mute driver\nQ923–Q925", fillcolor="#ffcdd2"]
+        mutedrv [label="Mute driver\nturn-on delay\nQ922–Q925", fillcolor="#ffcdd2"]
         detect  [label="Detectors\nthermal · +B voltage\nDC offset · overcurrent", fillcolor="#ffcdd2"]
-        mutedrv -> detect [dir=back, style=dashed, color="#c0392b"]
+        mutedrv -> detect [style=invis]
     }
 
     // ---------- Power (bottom band) ----------
@@ -81,7 +81,7 @@ digraph MRP_F250 {
 
     // Rails up to the signal path
     reg  -> preamp  [color="#8e44ad", fontcolor="#8e44ad", penwidth=1.6, taillabel="±14V", labeldistance=3.2, labelangle=-22, constraint=false]
-    dcdc -> drivers [color="#8e44ad", fontcolor="#8e44ad", penwidth=1.6, headlabel="±25V", labeldistance=3.6, labelangle=-32, constraint=false]
+    dcdc -> drivers [color="#8e44ad", fontcolor="#8e44ad", penwidth=1.6, headlabel="±25V", labeldistance=3.4, labelangle=28, constraint=false]
     dcdc -> outputs [color="#8e44ad", fontcolor="#8e44ad", penwidth=1.6, taillabel="±23V", labeldistance=3.2, labelangle=-22, constraint=false]
 
     // Protection links
@@ -91,13 +91,13 @@ digraph MRP_F250 {
 }
 {{< /graphviz >}}
 
-The signal path runs left to right across the middle. The power supply below feeds it, and the protection circuits above watch the outputs and can either mute the audio or shut the converter down.
+The signal path runs left to right. The power supply feeds it. The detectors watch the outputs, the heatsink temperature and the battery voltage, and shut the converter down on a fault. The mute driver silences the audio while the supply starts and stops.
 
 ## Signal Flow
 
 1. **Inputs** - RCA (line-level) or speaker-level inputs via isolation amplifiers
 2. **Preamp** - Gain control, bass EQ, and variable crossover filters
-3. **Mute** - Shunts the signal when the mute driver is active (turn-on delay or fault)
+3. **Mute** - Shunts the signal while the supply starts and stops
 4. **Voltage amp and drivers** - Voltage gain and drive current, powered from ±25V
 5. **Output transistors** - Complementary pair per channel driving the speaker, powered from ±23V
 6. **Protection** - Detectors for thermal, +B over/under voltage, DC offset and output overcurrent

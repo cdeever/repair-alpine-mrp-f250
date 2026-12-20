@@ -106,7 +106,7 @@ DC offset should be **less than 50mV** at the speaker terminals.
 
 | Cause | Likely Failed Component |
 |-------|------------------------|
-| Mismatched transistors | Q153/Q154 differential pair |
+| Faulty input pair | Q152 (dual transistor) |
 | Failed bias components | Q157, Q158, R165, R166 |
 | DC leaking from preamp | Check preamp coupling caps |
 | Failed output transistor | Leaky junction |
@@ -146,12 +146,12 @@ All four channels are identical. Use this table to find the equivalent component
 
 | Function | CH1 | CH2 | CH3 | CH4 |
 |----------|-----|-----|-----|-----|
-| Input amp | Q151 | Q251 | Q351 | Q451 |
-| Mute | Q152 | Q252 | Q352 | Q452 |
-| Diff amp | Q153/154 | Q253/254 | Q353/354 | Q453/454 |
-| Current source | Q155 | Q255 | Q355 | Q455 |
-| Voltage amp | Q156 | Q256 | Q356 | Q456 |
-| Pre-driver | Q157/158 | Q257/258 | Q357/358 | Q457/458 |
+| Mute | Q151 | Q251 | Q351 | Q451 |
+| Input pair | Q152 | Q252 | Q352 | Q452 |
+| Diode-connected | Q153/154 | Q253/254 | Q353/354 | Q453/454 |
+| Voltage amp | Q155 | Q255 | Q355 | Q455 |
+| Current sink | Q156 | Q256 | Q356 | Q456 |
+| Bias | Q157/158 | Q257/258 | Q357/358 | Q457/458 |
 | Driver + | Q159 | Q259 | Q359 | Q459 |
 | Driver - | Q160 | Q260 | Q360 | Q460 |
 | Output + | Q161 | Q261 | Q361 | Q461 |

@@ -11,33 +11,54 @@ Understanding the distinction between primary and secondary sides of the DC/DC c
 
 The transformer (T901) divides the power supply into a primary side (battery voltage, high current) and a secondary side (the amplifier's bipolar rails). Both sides share the same ground: the secondary centre tap (T901 pin 5) returns to GND through L801. The transformer changes voltage; it does not isolate the amplifier from battery ground.
 
-{{< graphviz >}}
+{{< graphviz class="fit" >}}
 digraph power_flow {
-    rankdir=TB
-    node [shape=box, style="rounded,filled", fontname="Helvetica"]
-    edge [fontname="Helvetica", fontsize=10]
+    rankdir=LR
+    newrank=true
+    nodesep=0.35
+    ranksep=0.3
+    bgcolor="transparent"
+    fontname="Helvetica"
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#5f6b7a", penwidth=1.2, margin="0.1,0.07"]
+    edge [fontname="Helvetica", fontsize=9, color="#5f6b7a", fontcolor="#5f6b7a", arrowsize=0.7]
 
-    battery [label="Battery\n10.5-16V", fillcolor="#e8f4e8"]
-    fuses [label="Fuses F901/F902\n15A×2", fillcolor="#fff2cc"]
-    filter1 [label="Input Filter\nL920, C905/906", fillcolor="#fff2cc"]
-    pwm [label="PWM Controller\nIC920 (uPC494)", fillcolor="#d9e8fb"]
-    gate [label="Gate Network\nD901/D902, Q901/Q902\nR909-R912", fillcolor="#d9e8fb"]
-    fets [label="Switching FETs\nQ903-Q906", fillcolor="#ffd9d9"]
+    subgraph cluster_pri {
+        label="PRIMARY SIDE"
+        labeljust=l
+        fontsize=10
+        fontcolor="#8e44ad"
+        style="rounded,dashed"
+        color="#8e44ad"
 
-    xfmr [label="Transformer T901\nPrimary 1-2-3, Secondary 4-5-6-7", shape=box3d, fillcolor="#e8e8e8"]
+        battery [label="+B battery\n10.5–16V", fillcolor="#fff9c4"]
+        filter  [label="Fuses, L920\nC905/C906", fillcolor="#e1bee7"]
+        ctrl    [label="IC920 and\ngate network", fillcolor="#e3f2fd"]
+        fets    [label="FETs\nQ903–Q906", fillcolor="#ffcdd2"]
+    }
 
-    rectifiers [label="Rectifiers\nD802/D803 → ±23V POWER\nD801/D808 → ±25V DRIVER", fillcolor="#fff2cc"]
-    filters [label="Filter Capacitors\nC806-C809 (±23V)\nC821/C822, C802/C803 (±25V)", fillcolor="#fff2cc"]
-    rails [label="Output Rails\n±23V → Output Transistors\n±25V → Driver Stages", fillcolor="#d9fbd9"]
-    reg [label="Linear Regulators\nQ801/Q802", fillcolor="#d9e8fb"]
-    rail14 [label="±14V Rails\nPreamp Op-Amps", fillcolor="#d9fbd9"]
+    xfmr [label="T901\npri 1-2-3\nsec 4-5-6-7", shape=box3d, style="filled", fillcolor="#eceff1"]
 
-    battery -> fuses -> filter1
-    filter1 -> xfmr [label="+B to centre tap"]
-    pwm -> gate -> fets [style=dashed, label="control"]
-    fets -> xfmr [label="pull ends to GND"]
-    xfmr -> rectifiers -> filters -> rails
-    rails -> reg -> rail14
+    subgraph cluster_sec {
+        label="SECONDARY SIDE"
+        labeljust=l
+        fontsize=10
+        fontcolor="#2f6fb3"
+        style="rounded,dashed"
+        color="#2f6fb3"
+
+        rect  [label="Rectifiers\nD802/D803\nD801/D808", fillcolor="#e1bee7"]
+        rails [label="±23V POWER\n±25V DRIVER", fillcolor="#c8e6c9"]
+        reg   [label="Q801/Q802", fillcolor="#e1bee7"]
+        r14   [label="±14V", fillcolor="#c8e6c9"]
+    }
+
+    { rank=same; filter; ctrl }
+    battery -> filter [color="#8e44ad", penwidth=2.2]
+    filter -> xfmr [color="#8e44ad", penwidth=2.2, label="+B"]
+    ctrl -> fets [style=dashed, label="drive"]
+    fets -> xfmr [color="#8e44ad", penwidth=2.2]
+    xfmr -> rect -> rails [color="#8e44ad", penwidth=2.2]
+    rails -> reg -> r14 [color="#8e44ad", penwidth=1.4]
 }
 {{< /graphviz >}}
 
@@ -50,37 +71,66 @@ The **primary side** is everything connected to the battery input, before the tr
 {{< graphviz >}}
 digraph primary_detail {
     rankdir=LR
-    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11]
-    edge [fontname="Helvetica", fontsize=9]
+    newrank=true
+    nodesep=0.3
+    ranksep=0.4
+    bgcolor="transparent"
+    fontname="Helvetica"
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#5f6b7a", penwidth=1.2, margin="0.1,0.07"]
+    edge [fontname="Helvetica", fontsize=9, color="#5f6b7a", fontcolor="#5f6b7a", arrowsize=0.7]
 
-    bat [label="+B\n14.4V", fillcolor="#e8f4e8"]
-    fuse [label="F901 / F902\n15A each", fillcolor="#fff2cc"]
-    l920 [label="L920\nChoke", fillcolor="#fff2cc"]
-    caps [label="C905 / C906\n2200µF each", fillcolor="#fff2cc"]
-    ct [label="T901 pin 2\n(centre tap)", shape=box3d, fillcolor="#e8e8e8"]
+    ic920 [label="IC920\npins 9, 10", fillcolor="#e3f2fd"]
 
-    ic920 [label="IC920\nuPC494", fillcolor="#d9e8fb"]
-    netA [label="Side A gate network\nR905, D901, Q901\nR909, R911", fillcolor="#d9e8fb"]
-    netB [label="Side B gate network\nR906, D902, Q902\nR910, R912", fillcolor="#d9e8fb"]
+    subgraph cluster_a {
+        label="SIDE A"
+        labeljust=l
+        fontsize=10
+        fontcolor="#2f6fb3"
+        style="rounded,dashed"
+        color="#2f6fb3"
+        netA [label="R905, D901, Q901\nR909, R911", fillcolor="#e3f2fd"]
+        fa   [label="Q903 + Q905\nsources to GND", fillcolor="#ffcdd2"]
+    }
+    subgraph cluster_b {
+        label="SIDE B"
+        labeljust=l
+        fontsize=10
+        fontcolor="#2f6fb3"
+        style="rounded,dashed"
+        color="#2f6fb3"
+        netB [label="R906, D902, Q902\nR910, R912", fillcolor="#e3f2fd"]
+        fb   [label="Q904 + Q906\nsources to GND", fillcolor="#ffcdd2"]
+    }
+    subgraph cluster_pwr {
+        label="POWER PATH"
+        labeljust=l
+        fontsize=10
+        fontcolor="#8e44ad"
+        style="rounded,dashed"
+        color="#8e44ad"
+        bat  [label="+B\n14.4V", fillcolor="#fff9c4"]
+        fuse [label="F901/F902, L920", fillcolor="#e1bee7"]
+        caps [label="C905/C906\n2200µF each", fillcolor="#e1bee7"]
+    }
+    subgraph cluster_t {
+        label="T901 PRIMARY"
+        labeljust=l
+        fontsize=10
+        fontcolor="#5f6b7a"
+        style="rounded,dashed"
+        color="#5f6b7a"
+        p1 [label="pin 1", shape=box3d, style="filled", fillcolor="#eceff1"]
+        ct [label="pin 2\ncentre tap", shape=box3d, style="filled", fillcolor="#eceff1"]
+        p3 [label="pin 3", shape=box3d, style="filled", fillcolor="#eceff1"]
+    }
 
-    fa [label="Q903 + Q905", fillcolor="#ffd9d9"]
-    fb [label="Q904 + Q906", fillcolor="#ffd9d9"]
-
-    p1 [label="T901 pin 1", shape=box3d, fillcolor="#e8e8e8"]
-    p3 [label="T901 pin 3", shape=box3d, fillcolor="#e8e8e8"]
-    gnd [label="GND", fillcolor="#e8e8e8"]
-
-    bat -> fuse -> l920 -> caps -> ct
-
-    ic920 -> netA [label="pin 9 or 10"]
-    ic920 -> netB [label="pin 10 or 9"]
-    netA -> fa [label="gates"]
-    netB -> fb [label="gates"]
-
-    p1 -> fa [label="drains"]
-    p3 -> fb [label="drains"]
-    fa -> gnd [label="sources"]
-    fb -> gnd [label="sources"]
+    ic920 -> netA [style=dashed]
+    ic920 -> netB [style=dashed]
+    netA -> fa [style=dashed, label="gates"]
+    netB -> fb [style=dashed, label="gates"]
+    fa -> p1 [color="#8e44ad", penwidth=2.2, label="drains"]
+    fb -> p3 [color="#8e44ad", penwidth=2.2, label="drains"]
+    bat -> fuse -> caps -> ct [color="#8e44ad", penwidth=2.2]
 }
 {{< /graphviz >}}
 
@@ -110,52 +160,61 @@ The **secondary side** is everything after the transformer, providing power to t
 
 ### Components
 
-{{< graphviz >}}
+{{< graphviz class="fit" >}}
 digraph secondary_detail {
     rankdir=LR
-    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11]
-    edge [fontname="Helvetica", fontsize=9]
+    newrank=true
+    nodesep=0.25
+    ranksep=0.35
+    bgcolor="transparent"
+    fontname="Helvetica"
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#5f6b7a", penwidth=1.2, margin="0.1,0.07"]
+    edge [fontname="Helvetica", fontsize=9, color="#5f6b7a", fontcolor="#5f6b7a", arrowsize=0.7]
 
-    main [label="T901 pins 4 and 6\n(secondary ends)", shape=box3d, fillcolor="#e8e8e8"]
-    ext [label="T901 pin 7\n(extension)", shape=box3d, fillcolor="#e8e8e8"]
-    ct [label="T901 pin 5\n(centre tap)", shape=box3d, fillcolor="#e8e8e8"]
-    gnd [label="GND", fillcolor="#e8e8e8"]
-    l801 [label="L801\nFerrite", fillcolor="#fff2cc"]
+    subgraph cluster_t {
+        label="T901 SECONDARY"
+        labeljust=l
+        fontsize=10
+        fontcolor="#5f6b7a"
+        style="rounded,dashed"
+        color="#5f6b7a"
+        ext  [label="pin 7\nextension", shape=box3d, style="filled", fillcolor="#eceff1"]
+        main [label="pins 4 and 6\nwinding ends", shape=box3d, style="filled", fillcolor="#eceff1"]
+        ct   [label="pin 5\ncentre tap", shape=box3d, style="filled", fillcolor="#eceff1"]
+    }
 
-    d802 [label="D802\nFCH10A15", fillcolor="#fff2cc"]
-    d803 [label="D803\nFRH10A15", fillcolor="#fff2cc"]
-    d801 [label="D801\n11EFS2", fillcolor="#fff2cc"]
-    d808 [label="D808\n11EFS2", fillcolor="#fff2cc"]
+    d801 [label="D801", fillcolor="#e1bee7"]
+    d808 [label="D808", fillcolor="#e1bee7"]
+    d802 [label="D802", fillcolor="#e1bee7"]
+    d803 [label="D803", fillcolor="#e1bee7"]
+    l801 [label="L801\nferrite", fillcolor="#e1bee7"]
 
-    p23 [label="+23V POWER\nC806, C808", fillcolor="#d9fbd9"]
-    n23 [label="-23V POWER\nC807, C809", fillcolor="#d9fbd9"]
-    p25 [label="+25V DRIVER\nC821, R809, C802", fillcolor="#d9fbd9"]
-    n25 [label="-25V DRIVER\nC822, R810, C803", fillcolor="#d9fbd9"]
+    p25 [label="+25V DRIVER\nC821, R809, C802", fillcolor="#c8e6c9"]
+    n25 [label="-25V DRIVER\nC822, R810, C803", fillcolor="#c8e6c9"]
+    p23 [label="+23V POWER\nC806, C808", fillcolor="#c8e6c9"]
+    n23 [label="-23V POWER\nC807, C809", fillcolor="#c8e6c9"]
+    gnd [label="GND", fillcolor="#eceff1"]
 
-    q801 [label="Q801\n2SC3421", fillcolor="#d9e8fb"]
-    q802 [label="Q802\n2SA1358", fillcolor="#d9e8fb"]
-    p14 [label="+14V", fillcolor="#d9fbd9"]
-    n14 [label="-14V", fillcolor="#d9fbd9"]
+    reg [label="Q801/Q802\n±14V regulators", fillcolor="#e1bee7"]
 
-    out [label="Output\nTransistors\nQ161-Q462", fillcolor="#ffd9d9"]
-    drv [label="Driver / 1st amp\nstages", fillcolor="#ffd9d9"]
-    pre [label="Preamp\nOp-Amps\nIC501-518", fillcolor="#d9e8fb"]
+    drv [label="Driver and\n1st-amp stages", fillcolor="#fff3e0"]
+    out [label="Output\ntransistors", fillcolor="#fff3e0"]
+    pre [label="Preamp op-amps\nIC501–IC518", fillcolor="#e3f2fd"]
 
-    ct -> l801 -> gnd
-    main -> d802 -> p23
-    main -> d803 -> n23
-    ext -> d801 -> p25
-    ext -> d808 -> n25
+    ext  -> d801 -> p25 [color="#8e44ad", penwidth=1.4]
+    ext  -> d808 -> n25 [color="#8e44ad", penwidth=1.4]
+    main -> d802 -> p23 [color="#8e44ad", penwidth=2.2]
+    main -> d803 -> n23 [color="#8e44ad", penwidth=2.2]
+    ct -> l801 -> gnd   [color="#5f6b7a"]
 
-    p23 -> q801 -> p14
-    n23 -> q802 -> n14
-
-    p23 -> out
-    n23 -> out
-    p25 -> drv
-    n25 -> drv
-    p14 -> pre
-    n14 -> pre
+    p25 -> drv [color="#8e44ad", penwidth=1.4]
+    n25 -> drv [color="#8e44ad", penwidth=1.4]
+    p23 -> out [color="#8e44ad", penwidth=2.2]
+    n23 -> out [color="#8e44ad", penwidth=2.2]
+    p23 -> reg [color="#8e44ad", penwidth=1.4]
+    n23 -> reg [color="#8e44ad", penwidth=1.4]
+    reg -> pre [color="#8e44ad", penwidth=1.4, label="±14V"]
+    { rank=same; out; reg }
 }
 {{< /graphviz >}}
 
@@ -193,19 +252,23 @@ The primary centre tap sits on +B and the secondary centre tap sits on GND. Cons
 
 **A fault on the secondary side reflects back to the primary as increased load.**
 
-{{< graphviz >}}
+{{< graphviz class="fit" >}}
 digraph fault_reflection {
-    rankdir=TB
-    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11]
-    edge [fontname="Helvetica", fontsize=10]
+    rankdir=LR
+    nodesep=0.3
+    ranksep=0.35
+    bgcolor="transparent"
+    fontname="Helvetica"
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#5f6b7a", penwidth=1.2, margin="0.1,0.07"]
+    edge [fontname="Helvetica", fontsize=9, color="#5f6b7a", fontcolor="#5f6b7a", arrowsize=0.7]
 
-    fault [label="Secondary Fault\n(e.g., D802 shorted)", fillcolor="#ff9999"]
-    short [label="Dead Short on\nSecondary Winding", fillcolor="#ffcc99"]
-    reflect [label="Reflected as\nLow Impedance\non Primary", fillcolor="#ffcc99"]
-    current [label="Primary Current\nSkyrockets", fillcolor="#ff9999"]
-    damage [label="FETs Overheat\nor Fuses Blow", fillcolor="#ff6666"]
+    fault   [label="Secondary fault\ne.g. D802 shorted", fillcolor="#ffcdd2"]
+    short   [label="Short across the\nsecondary winding", fillcolor="#ffe0b2"]
+    reflect [label="Appears as a\nlow impedance\non the primary", fillcolor="#ffe0b2"]
+    current [label="Primary current\nrises sharply", fillcolor="#ffcdd2"]
+    damage  [label="FETs overheat\nor fuses blow", fillcolor="#ef9a9a"]
 
-    fault -> short -> reflect -> current -> damage
+    fault -> short -> reflect -> current -> damage [color="#c0392b", penwidth=2.2]
 }
 {{< /graphviz >}}
 
@@ -226,32 +289,37 @@ digraph fault_reflection {
 {{< graphviz >}}
 digraph diagnosis {
     rankdir=TB
-    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11]
-    edge [fontname="Helvetica", fontsize=10]
+    nodesep=0.45
+    ranksep=0.4
+    bgcolor="transparent"
+    fontname="Helvetica"
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#5f6b7a", penwidth=1.2, margin="0.1,0.07"]
+    edge [fontname="Helvetica", fontsize=9, color="#5f6b7a", fontcolor="#5f6b7a", arrowsize=0.7]
 
-    start [label="Symptom:\nFETs Failed", fillcolor="#d9e8fb"]
-    remove [label="Remove FETs\nQ903-Q906", fillcolor="#fff2cc"]
+    start  [label="Symptom:\nFETs failed", fillcolor="#ffcdd2"]
+    remove [label="Remove FETs\nQ903–Q906", fillcolor="#e3f2fd"]
 
-    check_sec [label="Check rectifiers,\nsnubbers and rail loads", fillcolor="#fff2cc"]
-    sec_ok [label="Secondary OK?", shape=diamond, fillcolor="#e8e8e8"]
+    check_sec [label="Check rectifiers, snubbers\nand rail loads", fillcolor="#e3f2fd"]
+    sec_ok    [label="Secondary OK?", shape=diamond, style="filled", fillcolor="#fff9c4"]
+    fix_sec   [label="Fix the secondary\nfault first", fillcolor="#ffe0b2"]
 
-    check_gate [label="Scope gate pads\n(FETs removed)", fillcolor="#fff2cc"]
-    gate_ok [label="~12V square waves,\nfast falling edges?", shape=diamond, fillcolor="#e8e8e8"]
+    check_gate [label="Scope the gate pads\n(FETs removed)", fillcolor="#e3f2fd"]
+    gate_ok    [label="~12V square waves,\nfast falling edges?", shape=diamond, style="filled", fillcolor="#fff9c4"]
+    fix_gate   [label="Trace back: R909–R912,\nQ901/Q902, D901/D902,\nR905/R906, IC920", fillcolor="#ffe0b2"]
 
-    fix_sec [label="Fix Secondary\nFault First", fillcolor="#ff9999"]
-    fix_gate [label="Trace back:\nR909-R912, Q901/Q902,\nD901/D902, R905/R906, IC920", fillcolor="#ff9999"]
+    install [label="Fit FETs on the heatsink\nStaged power-up", fillcolor="#c8e6c9"]
 
-    install [label="Install FETs on heatsink\nStaged power-up", fillcolor="#d9fbd9"]
+    start -> remove -> check_sec -> sec_ok [color="#2f6fb3", penwidth=1.8]
+    sec_ok -> check_gate [label=" yes", color="#2f6fb3", penwidth=1.8]
+    sec_ok -> fix_sec [label="no", color="#c0392b", fontcolor="#c0392b"]
+    fix_sec -> check_gate [color="#c0392b"]
 
-    start -> remove -> check_sec -> sec_ok
-    sec_ok -> check_gate [label="YES"]
-    sec_ok -> fix_sec [label="NO"]
-    fix_sec -> check_gate
-
-    check_gate -> gate_ok
-    gate_ok -> install [label="YES"]
-    gate_ok -> fix_gate [label="NO"]
-    fix_gate -> check_gate
+    check_gate -> gate_ok [color="#2f6fb3", penwidth=1.8]
+    gate_ok -> install [label=" yes", color="#2f6fb3", penwidth=1.8]
+    gate_ok -> fix_gate [label="no", color="#c0392b", fontcolor="#c0392b"]
+    fix_gate -> check_gate [color="#c0392b"]
+    { rank=same; sec_ok; fix_sec }
+    { rank=same; gate_ok; fix_gate }
 }
 {{< /graphviz >}}
 

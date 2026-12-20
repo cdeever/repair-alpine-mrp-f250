@@ -5,57 +5,71 @@ weight: 4
 
 # Protection Circuits
 
-The MRP-F250 includes multiple protection circuits to prevent damage from fault conditions. These circuits monitor various parameters and either mute the audio or shut down the DC/DC converter through IC920. Block names below are the ones printed on schematic 3/3 (manual page 11).
+The MRP-F250 includes multiple protection circuits to prevent damage from fault conditions. The fault detectors shut down the DC/DC converter through IC920; a separate mute driver silences the audio while the supply starts and stops. Block names below are the ones printed on schematic 3/3 (manual page 11).
 
 ## Protection Overview
 
-{{< graphviz >}}
+{{< graphviz class="fit" >}}
 digraph protection_system {
-    rankdir=TB
-    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11]
-    edge [fontname="Helvetica", fontsize=9]
+    rankdir=LR
+    newrank=true
+    nodesep=0.22
+    ranksep=0.35
+    bgcolor="transparent"
+    fontname="Helvetica"
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#5f6b7a", penwidth=1.2, margin="0.1,0.07"]
+    edge [fontname="Helvetica", fontsize=9, color="#5f6b7a", fontcolor="#5f6b7a", arrowsize=0.7]
 
-    subgraph cluster_protection {
-        label="PROTECTION SYSTEM"
-        style="dashed"
-        color="#d94a4a"
-
-        // Detection circuits
-        subgraph cluster_detectors {
-            label=""
-            style="invis"
-            rank=same
-
-            current [label="Output Current\nDetect\nQ163-Q463, Q926/Q927", fillcolor="#fff2cc"]
-            thermal [label="Thermal\nDetect\nTH920-924", fillcolor="#fff2cc"]
-            voltage [label="+B Voltage\nDetect\nD922 / Q930", fillcolor="#fff2cc"]
-            dc [label="DC Offset\nDetect\nQ928/Q929", fillcolor="#fff2cc"]
-            settime [label="Set Time\nMute\nQ922", fillcolor="#fff2cc"]
-        }
-
-        // Logic and driver
-        logic [label="Mute Logic\n(Combines all fault signals)", fillcolor="#d9e8fb"]
-        driver [label="Mute Driver\nQ923/Q924/Q925", fillcolor="#d9e8fb"]
-
-        // Output
-        mute [label="Mute Transistors\nQ152/Q252/Q352/Q452", fillcolor="#ffd9d9"]
+    subgraph cluster_det {
+        label="DETECTORS"
+        labeljust=l
+        fontsize=10
+        fontcolor="#c0392b"
+        style="rounded,dashed"
+        color="#c0392b"
+        thermal [label="Thermal\nTH920–TH924", fillcolor="#ffcdd2"]
+        ov      [label="+B over-voltage\nD922", fillcolor="#ffcdd2"]
+        uv      [label="+B under-voltage\nQ930", fillcolor="#ffcdd2"]
+        current [label="Output current\nQ163–Q463", fillcolor="#ffcdd2"]
+        dc      [label="DC offset\nQ928/Q929", fillcolor="#ffcdd2"]
+        latch   [label="Latch\nQ926/Q927", fillcolor="#ffcdd2"]
     }
 
-    // Connections to logic
-    current -> logic
-    thermal -> logic
-    voltage -> logic
-    dc -> logic
-    settime -> logic
+    ic920 [label="IC920\ncuts converter\ndrive", fillcolor="#e1bee7"]
+    rem   [label="Power on / off\nREM, 5V reference", fillcolor="#fff9c4"]
 
-    // Logic to driver to mute
-    logic -> driver -> mute
+    subgraph cluster_mute {
+        label="MUTE"
+        labeljust=l
+        fontsize=10
+        fontcolor="#c77700"
+        style="rounded,dashed"
+        color="#c77700"
+        settime [label="Set time mute\nQ922", fillcolor="#ffe0b2"]
+        driver  [label="Mute driver\nQ923–Q925", fillcolor="#ffe0b2"]
+        mute    [label="Mute transistors\nQ151–Q451", fillcolor="#ffe0b2"]
+        settime -> driver -> mute [style=dashed, color="#c0392b"]
+    }
 
-    // Output to amp stages
-    amp [label="Power Amp\nSignal Shunted\nto Ground", fillcolor="#e8e8e8"]
-    mute -> amp
+    conv [label="Rails\ncollapse", fillcolor="#eceff1"]
+    amp  [label="Audio shunted\nat power amp input", fillcolor="#eceff1"]
+
+    thermal -> ic920 [color="#c0392b"]
+    ov      -> ic920 [color="#c0392b"]
+    uv      -> ic920 [color="#c0392b"]
+    current -> latch [color="#c0392b"]
+    dc      -> latch [color="#c0392b"]
+    latch   -> ic920 [color="#c0392b"]
+    rem -> settime [style=dashed, color="#c0392b"]
+    ic920 -> conv [color="#8e44ad"]
+    mute -> amp [color="#2f6fb3"]
 }
 {{< /graphviz >}}
+
+Read from schematic 3/3, not yet confirmed by measurement:
+
+- Every fault detector ends at IC920 and stops the converter. Thermal and over-voltage reach IC920 pin 1 through diodes; overcurrent and DC offset set a latch (Q926/Q927) that drives the same line through D923; under-voltage uses pins 15 and 16
+- The mute driver is separate. It follows the 5V reference and the set time mute (Q922), so it silences the audio while the supply starts and stops
 
 ## Protection Types
 
@@ -145,7 +159,7 @@ A thermal fault therefore shuts down the power supply itself, not just the audio
 
 **Operation:**
 - The MUTE line to the power amplifier (schematic 2/3) sits at about -7V in normal operation
-- When a fault or the turn-on delay is active, the driver changes the MUTE line and Q152/Q252/Q352/Q452 shunt the audio signal
+- During the turn-on delay and at turn-off, the driver changes the MUTE line and Q151/Q251/Q351/Q451 shunt the audio signal
 
 ## Output Current and DC Offset Detectors
 

@@ -13,50 +13,68 @@ Everything on this page was checked against schematic 3/3 (service manual page 1
 
 ## Block Diagram
 
-{{< graphviz >}}
+{{< graphviz class="fit" >}}
 digraph dcdc_converter {
-    rankdir=TB
-    node [shape=box, style="rounded,filled", fontname="Helvetica"]
-    edge [fontname="Helvetica", fontsize=10]
-
-    battery [label="Battery\n10.5-16V", fillcolor="#e8f4e8"]
+    rankdir=LR
+    newrank=true
+    nodesep=0.35
+    ranksep=0.3
+    bgcolor="transparent"
+    fontname="Helvetica"
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#5f6b7a", penwidth=1.2, margin="0.1,0.07"]
+    edge [fontname="Helvetica", fontsize=9, color="#5f6b7a", fontcolor="#5f6b7a", arrowsize=0.7]
 
     subgraph cluster_primary {
-        label="PRIMARY SIDE"
-        style="dashed"
-        color="#4a90d9"
+        label="PRIMARY SIDE (battery voltage)"
+        labeljust=l
+        fontsize=10
+        fontcolor="#8e44ad"
+        style="rounded,dashed"
+        color="#8e44ad"
 
-        fuses [label="Fuses\nF901/F902\n15A×2", fillcolor="#fff2cc"]
-        filter [label="Input Filter\nL920\nC905/C906", fillcolor="#fff2cc"]
-        remote [label="Remote Switch\nQ920/Q921", fillcolor="#d9e8fb"]
-        pwm [label="PWM Controller\nIC920 (uPC494)\nemitter outputs pins 9/10", fillcolor="#d9e8fb"]
-        gate [label="Gate Network\nR905/R906, D901/D902\nQ901/Q902 turn-off\nR909-R912", fillcolor="#d9e8fb"]
-        fets [label="Switching FETs\nQ903-Q906\n2SK3662", fillcolor="#ffd9d9"]
+        remsw   [label="REM input and\nremote switch\nQ920/Q921", fillcolor="#fff9c4"]
+        pwm     [label="PWM controller\nIC920 (uPC494)\noutputs: pins 9, 10", fillcolor="#e3f2fd"]
+        gate    [label="Gate network\nD901/D902\nQ901/Q902\nR909–R912", fillcolor="#e3f2fd"]
+        fets    [label="Switching FETs\nQ903–Q906\n2SK3662", fillcolor="#ffcdd2"]
+        battery [label="+B battery\n10.5–16V", fillcolor="#fff9c4"]
+        filter  [label="Fuses F901/F902\nL920, C905/C906", fillcolor="#e1bee7"]
     }
 
-    xfmr [label="Transformer\nT901\n5:8:1", shape=box3d, fillcolor="#e8e8e8"]
+    xfmr [label="T901\n5 : 8 : 1", shape=box3d, style="filled", fillcolor="#eceff1"]
 
     subgraph cluster_secondary {
-        label="SECONDARY SIDE"
-        style="dashed"
-        color="#d94a4a"
+        label="SECONDARY SIDE (bipolar rails, read right to left)"
+        labeljust=l
+        fontsize=10
+        fontcolor="#2f6fb3"
+        style="rounded,dashed"
+        color="#2f6fb3"
 
-        rect_23 [label="Main Rectifiers\nD802/D803\nFCH10A15/FRH10A15", fillcolor="#fff2cc"]
-        rect_25 [label="Driver Rectifiers\nD801/D808\n11EFS2", fillcolor="#fff2cc"]
-        rail_23 [label="±23V POWER\nOutput transistors", fillcolor="#d9fbd9"]
-        rail_25 [label="±25V DRIVER\nDrivers / 1st amp", fillcolor="#d9fbd9"]
-        reg [label="Regulators\nQ801/Q802", fillcolor="#d9e8fb"]
-        rail_14 [label="±14V Rails\nPreamp", fillcolor="#d9fbd9"]
+        rail14 [label="±14V\npreamp", fillcolor="#c8e6c9"]
+        reg    [label="Regulators\nQ801/Q802", fillcolor="#e1bee7"]
+        rail23 [label="±23V POWER\noutput transistors", fillcolor="#c8e6c9"]
+        rail25 [label="±25V DRIVER\ndriver stages", fillcolor="#c8e6c9"]
+        rect23 [label="D802/D803\n10A dual diodes", fillcolor="#e1bee7"]
+        rect25 [label="D801/D808\n1A diodes", fillcolor="#e1bee7"]
     }
 
-    battery -> fuses -> filter
-    filter -> xfmr [label="+B to\ncentre tap"]
-    filter -> remote -> pwm [style=dashed, label="REM ON+B"]
-    pwm -> gate -> fets [style=dashed, label="control"]
-    fets -> xfmr [label="pull ends\nto GND"]
-    xfmr -> rect_23 -> rail_23
-    xfmr -> rect_25 -> rail_25
-    rail_23 -> reg -> rail_14
+    remsw -> pwm -> gate -> fets [style=dashed, weight=10]
+    battery -> filter [color="#8e44ad", penwidth=2.2]
+    battery -> remsw [style=dashed, constraint=false]
+    filter -> xfmr    [color="#8e44ad", penwidth=2.2, label="+B to centre tap"]
+    fets -> xfmr      [color="#8e44ad", penwidth=2.2, label="pull ends\nto GND"]
+    { rank=same; remsw; battery }
+    { rank=same; pwm; filter }
+
+    rail14 -> reg    [dir=back, color="#8e44ad", penwidth=1.4]
+    reg -> rail23    [dir=back, color="#8e44ad", penwidth=1.4]
+    rail23 -> rect23 [dir=back, color="#8e44ad", penwidth=2.2]
+    rail25 -> rect25 [dir=back, color="#8e44ad", penwidth=1.4]
+    rect23 -> xfmr   [dir=back, color="#8e44ad", penwidth=2.2, constraint=false]
+    rect25 -> xfmr   [dir=back, color="#8e44ad", penwidth=1.4, constraint=false]
+    { rank=same; pwm; reg }
+    { rank=same; gate; rail23; rail25 }
+    { rank=same; fets; rect23; rect25 }
 }
 {{< /graphviz >}}
 

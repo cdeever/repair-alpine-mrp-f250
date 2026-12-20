@@ -9,45 +9,71 @@ The preamp stage processes the input signal before it reaches the power amplifie
 
 ## Signal Flow
 
-{{< graphviz >}}
+{{< graphviz class="fit" >}}
 digraph preamp_signal_flow {
-    rankdir=TB
-    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11]
-    edge [fontname="Helvetica", fontsize=9]
+    rankdir=LR
+    newrank=true
+    nodesep=0.3
+    ranksep=0.3
+    bgcolor="transparent"
+    fontname="Helvetica"
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#5f6b7a", penwidth=1.2, margin="0.1,0.07"]
+    edge [fontname="Helvetica", fontsize=9, color="#5f6b7a", fontcolor="#5f6b7a", arrowsize=0.7]
 
-    subgraph cluster_preamp {
-        label="PREAMP STAGE (Per Channel Pair)"
-        style="dashed"
-        color="#4a90d9"
-
-        // Inputs
-        rca [label="RCA Input\nPJ501", fillcolor="#e8f4e8"]
-        sp [label="Speaker Input\nCN501", fillcolor="#e8f4e8"]
-
-        // Signal chain
-        iso [label="Isolation Amp\nIC501-504\nNJM4565M", fillcolor="#d9e8fb"]
-        gain [label="Gain Control\nVR501-504", fillcolor="#fff2cc"]
-        bass [label="Bass EQ\nSW501/503", fillcolor="#fff2cc"]
-        filter [label="Variable Filter\nVR503/504\nHPF/LPF/FLAT", fillcolor="#fff2cc"]
-        outbuf [label="Output Buffer\nIC516-518", fillcolor="#d9e8fb"]
-
-        // Line out path
-        mix [label="Mix", fillcolor="#e8e8e8"]
-        buffer [label="Buffer\nIC507-508", fillcolor="#d9e8fb"]
-        lineout [label="Line Out\nPRE OUT", fillcolor="#d9fbd9"]
-
-        // Output
-        toamp [label="To Power Amp", fillcolor="#d9fbd9"]
+    subgraph cluster_in {
+        label="INPUTS"
+        labeljust=l
+        fontsize=10
+        fontcolor="#5f6b7a"
+        style="rounded,dashed"
+        color="#5f6b7a"
+        rca [label="RCA inputs\nPJ501", fillcolor="#fff9c4"]
+        sp  [label="Speaker-level\ninputs CN501", fillcolor="#fff9c4"]
     }
 
-    // Main signal flow
-    rca -> iso
-    sp -> iso
-    iso -> gain -> bass -> filter -> outbuf -> toamp
+    subgraph cluster_12 {
+        label="CHANNELS 1 AND 2"
+        labeljust=l
+        fontsize=10
+        fontcolor="#2f6fb3"
+        style="rounded,dashed"
+        color="#2f6fb3"
+        iso12  [label="Isolation amp\nIC501–IC503", fillcolor="#e3f2fd"]
+        gain12 [label="Gain\nIC508, VR501", fillcolor="#e3f2fd"]
+        filt12 [label="Variable filter\nIC511, 512, 514, 516\nVR503", fillcolor="#e3f2fd"]
+        sw12   [label="Filter switch\nSW502\noff / HP / LP", fillcolor="#ffe0b2"]
+        iso12 -> gain12 -> filt12 -> sw12 [color="#2f6fb3", penwidth=2.2]
+    }
 
-    // Line out tap
-    gain -> mix [style=dashed]
-    mix -> buffer -> lineout
+    subgraph cluster_34 {
+        label="CHANNELS 3 AND 4"
+        labeljust=l
+        fontsize=10
+        fontcolor="#2f6fb3"
+        style="rounded,dashed"
+        color="#2f6fb3"
+        iso34  [label="Isolation amp\nIC504–IC506", fillcolor="#e3f2fd"]
+        gain34 [label="Gain\nIC509, VR502", fillcolor="#e3f2fd"]
+        bass34 [label="Bass EQ\nIC510, SW501", fillcolor="#ffe0b2"]
+        filt34 [label="Variable filter\nIC513, 515, 517, 518\nVR504", fillcolor="#e3f2fd"]
+        sw34   [label="Filter switch\nSW503\noff / HP / LP", fillcolor="#ffe0b2"]
+        iso34 -> gain34 -> bass34 -> filt34 -> sw34 [color="#2f6fb3", penwidth=2.2]
+    }
+
+    buf     [label="Mix and buffer\nIC507", fillcolor="#e3f2fd"]
+    lineout [label="Pre out\nCH1+3, CH2+4", fillcolor="#c8e6c9"]
+    amp12   [label="To power amp\nCH1, CH2", fillcolor="#c8e6c9"]
+    amp34   [label="To power amp\nCH3, CH4", fillcolor="#c8e6c9"]
+
+    rca -> iso12 [color="#2f6fb3"]
+    rca -> iso34 [color="#2f6fb3"]
+    sp  -> iso12 [color="#2f6fb3"]
+    sp  -> iso34 [color="#2f6fb3"]
+    sw12 -> amp12 [color="#2f6fb3", penwidth=2.2]
+    sw34 -> amp34 [color="#2f6fb3", penwidth=2.2]
+    iso12 -> buf [style=dashed]
+    iso34 -> buf [style=dashed]
+    buf -> lineout [style=dashed]
 }
 {{< /graphviz >}}
 
@@ -62,9 +88,9 @@ The amplifier accepts two input types:
 | RCA (Line Level) | PJ501 | 0.2V - 4.0V |
 | Speaker Level | CN501 | 0.4V - 8.0V |
 
-### Isolation Amplifiers (IC501-IC504)
+### Isolation Amplifiers (IC501-IC506)
 
-Each channel has an isolation amplifier (NJM4565M dual op-amp) that:
+Each channel has an isolation amplifier built from NJM4565M dual op-amps (IC501-IC503 for channels 1 and 2, IC504-IC506 for channels 3 and 4) that:
 - Provides input buffering
 - Allows mixing of RCA and speaker-level inputs
 - Isolates the input from downstream stages
@@ -79,37 +105,26 @@ Each channel has an isolation amplifier (NJM4565M dual op-amp) that:
 
 ## Gain Control
 
-### Variable Gain (VR501-VR504)
+### Variable Gain (VR501, VR502)
 
-Four 9-turn precision potentiometers control input sensitivity:
+One dual potentiometer per channel pair sets input sensitivity. The other two potentiometers, VR503 and VR504, set the crossover frequency (see below).
 
-| Control | Channels | Range |
-|---------|----------|-------|
-| VR501 | CH1/CH2 | 10K dual pot |
-| VR502 | CH1/CH2 | 10K dual pot |
-| VR503 | CH3/CH4 | 50K quad pot |
-| VR504 | CH3/CH4 | 50K quad pot |
+| Control | Channels | Part | Op-amp |
+|---------|----------|------|--------|
+| VR501 | CH1/CH2 | 10K dual pot | IC508 |
+| VR502 | CH3/CH4 | 10K dual pot | IC509 |
 
 ## Bass EQ
 
-### Bass Boost (SW501, SW503)
+### Bass Boost (SW501)
 
-Channels 3 and 4 feature selectable bass EQ:
-
-| Switch | Position | Effect |
-|--------|----------|--------|
-| SW501 | FLAT | No boost |
-| SW501 | BOOST | Bass enhancement |
-| SW503 | FLAT | No boost |
-| SW503 | BOOST | Bass enhancement |
-
-The bass EQ circuit uses additional op-amp stages (IC513, IC515) to provide low-frequency boost when enabled.
+Only channels 3 and 4 have the bass EQ. SW501 switches it in and out, and IC510 provides the low-frequency boost.
 
 ## Variable Crossover Filters
 
 ### Filter Types
 
-Each channel pair has independent crossover filters controlled by VR503/VR504 and SW502:
+Each channel pair has its own crossover filter. Channels 1 and 2 use VR503 (frequency) and SW502 (mode); channels 3 and 4 use VR504 and SW503. The switches are marked OFF-HP-LP on the schematic:
 
 | Setting | Filter Type | Frequency Range |
 |---------|-------------|-----------------|
@@ -127,13 +142,14 @@ The preamp stage uses 18 NJM4565M dual op-amps:
 
 | IC | Function |
 |----|----------|
-| IC501-504 | Input isolation amplifiers |
-| IC505-506 | Gain stages |
-| IC507-508 | Buffer/Line out |
-| IC509-510 | Filter stages |
-| IC511-512 | Filter stages |
-| IC513-515 | Bass EQ / Filter |
-| IC516-518 | Output buffer to power amp |
+| IC501-503 | Isolation amplifiers, channels 1 and 2 |
+| IC504-506 | Isolation amplifiers, channels 3 and 4 |
+| IC507 | Mix and buffer for the pre outs |
+| IC508 | Gain, channels 1 and 2 |
+| IC509 | Gain, channels 3 and 4 |
+| IC510 | Bass EQ, channels 3 and 4 |
+| IC511, 512, 514, 516 | Variable filter, channels 1 and 2 |
+| IC513, 515, 517, 518 | Variable filter, channels 3 and 4 |
 
 All op-amps are powered from the ±14V regulated rails.
 
