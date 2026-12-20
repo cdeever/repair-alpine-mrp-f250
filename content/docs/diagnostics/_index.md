@@ -14,7 +14,7 @@ When troubleshooting this amplifier, follow these principles:
 
 1. **Understand Before Testing** - Know what the circuit should do before measuring
 2. **Power Off First** - Most tests can be done with power removed
-3. **Current Limit Always** - Use a current-limited supply when powering up
+3. **Limit Current Sensibly** - Limit fault energy with a series lamp or fuse, but never set a bench supply limit below the amplifier's normal idle current (0.5–1.2A) and then judge the result
 4. **Isolate Sections** - Remove components (like FETs) to isolate failures
 5. **Document Everything** - Record measurements for comparison
 
@@ -38,14 +38,15 @@ Full post-repair verification plan for car audio amplifiers — from cold board 
 |-----------|---------|
 | Digital Multimeter | Voltage, resistance, diode tests |
 | Current-Limited Power Supply | Safe power-up testing |
-| Oscilloscope (recommended) | PWM signal verification |
+| Oscilloscope | Gate drive verification (the decisive test for the DC/DC converter) |
+| 12V 55W headlamp bulb | Series limiter for first power-up |
 | Soldering Equipment | Component removal for testing |
 
 ## Safety Reminders
 
 {{< hint danger >}}
 **High Voltage Warning**
-The ±25V rails can deliver significant current. Always discharge capacitors before working on the board.
+The ±23V rails can deliver significant current. Always discharge capacitors before working on the board.
 {{< /hint >}}
 
 {{< hint warning >}}

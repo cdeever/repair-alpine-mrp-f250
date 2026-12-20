@@ -21,8 +21,10 @@ The DC/DC converter is a common failure point in car amplifiers due to the high 
 |-------|----------------|
 | Speaker short | Overcurrent reflects back to power supply |
 | Output transistor failure | Creates dead short on secondary |
-| Gate driver failure | FETs run in linear mode, overheat |
-| Shoot-through | Both FETs on simultaneously |
+| Gate network failure | Open gate resistor or weak drive leaves FETs partly on |
+| Cross-conduction | Slow turn-off (Q901/Q902 open) lets both sides conduct together |
+| Low supply voltage | Gate drive is about Vcc − 2V; a sagging supply under-drives the gates |
+| Uninsulated substitute | Metal tabs on the shared heatsink short the two primary ends |
 | Overvoltage spike | Inductive kick from transformer |
 
 ### Diagnosis
@@ -44,73 +46,75 @@ If any shows low resistance in both directions = SHORTED
 
 ### Repair Procedure
 
-1. **Test gate drivers Q901/Q902** (see below)
-2. **Test secondary rectifiers D801-D803, D808**
-3. **Test transformer T901 windings**
+1. **Check the gate network** (see below), including the 2.2Ω gate resistors R909–R912
+2. **Check snubbers** R915/C901 and R916/C902
+3. **Test secondary rectifiers D801-D803, D808**
 4. **Check secondary rail loads**
-5. Only after all checks pass, replace FETs
+5. **Scope the gate pads with the FETs removed**
+6. Only after all checks pass, fit FETs and follow the staged power-up in the [Test Plan]({{< relref "/docs/diagnostics/test-plan" >}})
 
 ### FET Specifications (2SK3662)
 
 | Parameter | Value |
 |-----------|-------|
-| Vds | 60V |
-| Id | 45A |
-| Vgs(th) | 2-4V |
-| Rds(on) | ~14mΩ |
+| Vdss | 60V |
+| Id | 35A |
+| Gate drive | 4V (logic-level) type |
+| Rds(on) | 9.4mΩ typical |
+| Package | TO-220SIS, fully insulated |
+
+Values from Toshiba datasheet summaries; confirm against the datasheet before choosing a substitute.
 
 ### Acceptable Substitutes
 
 | Part Number | Manufacturer | Notes |
 |-------------|--------------|-------|
-| FDPF041N06BL1 | ON Semi | Lower Rds(on), verified compatible |
-| IRFZ44N | Various | Common substitute, verify Vgs(th) |
-| FQP50N06 | Fairchild | 60V/50A, similar specs |
+| FDPF041N06BL1 | ON Semi | Logic-level, insulated TO-220F package. Check that its gate charge is not much higher than the original |
+| IRFZ44N | Various | **Not recommended:** standard threshold (2-4V), live metal tab |
+| FQP50N06 | Fairchild | **Not recommended:** standard threshold (2-4V), live metal tab |
 
 {{< hint warning >}}
 **Critical: Gate Threshold Voltage**
-If the substitute has a higher Vgs(th), it may not fully turn on with the existing gate drive circuit, causing it to operate in linear mode and overheat.
+The gate high level is about 2V below the supply: roughly 12V at 14.4V, 8V at the 10.5V minimum, and only 6V if a bench supply sags to 8V. A standard-threshold FET is only partly on at those lower levels and overheats. Use a logic-level part.
+{{< /hint >}}
+
+{{< hint danger >}}
+**Critical: Tab Insulation**
+All four FETs clamp to one heatsink. The original package is fully insulated. A substitute with a metal tab (drain) must have an insulator, or the two ends of the transformer primary are shorted together.
 {{< /hint >}}
 
 ---
 
-## Failure Mode: Gate Drivers (Q901/Q902)
+## Failure Mode: Gate Network (R909–R912, Q901/Q902, D901/D902, R905/R906)
+
+IC920's emitter outputs turn the FETs on through R905/R906 (10Ω), D901/D902 and the 2.2Ω gate resistors. Q901/Q902 are PNP turn-off transistors: they discharge the gates when the IC output drops. See [Power Supply]({{< relref "/docs/how-it-works/power-supply" >}}).
 
 ### Symptoms
-- FETs run hot even with low load
-- Supply voltage drops but doesn't go to zero
+- New FETs run hot with no load
 - FETs fail repeatedly after replacement
-- Voltage clamps at ~8-10V under load
+- One side's FETs hotter than the other
 
 ### Root Causes
 
-| Cause | How It Happens |
-|-------|----------------|
-| FET failure | Gate driver overloaded trying to drive shorted FET |
-| Overvoltage | Transient from FET switching |
-| Age/heat | Gradual degradation |
+| Fault | Effect |
+|-------|--------|
+| R909–R912 open (2.2Ω, 1/10W) | That gate floats; FET turns partly on from drain coupling |
+| Q901 or Q902 open | Gates discharge through 470Ω; both sides conduct together |
+| Q901 or Q902 shorted E-C | That side never turns on; transformer driven one way only |
+| D901/D902 or R905/R906 open | That side never turns on |
+| IC920 output damaged | Low or missing drive on one side |
+
+These parts are usually damaged by a FET that shorts gate to drain.
 
 ### Diagnosis
 
-Test Q901 and Q902 (2SB1132 PNP):
-
-```
-PNP Transistor Test
-───────────────────
-Red lead on Base, Black on Emitter: 0.5-0.7V
-Red lead on Base, Black on Collector: 0.5-0.7V
-All other combinations: OL (open)
-
-If E-C or C-E shows low resistance = SHORTED
-If B-E or B-C shows OL = OPEN
-```
+1. Power off: measure the resistors, diode-test Q901/Q902 and D901/D902 (test plan Phase 1).
+2. Powered, FETs removed: scope all four gate pads, then repeat with 10nF from gate to source (test plan Phase 5.4). This is the decisive test.
 
 ### Repair Procedure
-
-1. Remove Q901 and Q902
-2. Test out of circuit
-3. Replace both if either is failed (they work as a pair)
-4. Reinstall and verify gate drive signal at FET gates
+1. Replace any failed part; if one of Q901/Q902 has failed, replace both
+2. Replace any gate resistor that reads above 2.2Ω or looks discolored
+3. Re-run the gate pad scope test before fitting FETs
 
 ### Part Specifications (2SB1132)
 
@@ -121,6 +125,17 @@ If B-E or B-C shows OL = OPEN
 | Ic | 1A |
 | Pd | 0.9W |
 | hFE | 180-390 |
+
+---
+
+## Failure Mode: Snubbers (R915/C901, R916/C902)
+
+Each drain node has 10Ω + 0.01µF to ground. The resistors are 1/4W parts that run warm in normal use.
+
+| Fault | Effect |
+|-------|--------|
+| C901 or C902 shorted | 10Ω from +B to ground through the primary: over 1A drawn and the resistor burns, even with FETs removed |
+| R915 or R916 open or burned | No damping; higher voltage spikes on the FET drains |
 
 ---
 
@@ -149,10 +164,10 @@ If forward shows OL = OPEN
 
 | Diode | Part | Voltage | Current | Type |
 |-------|------|---------|---------|------|
-| D802 | FCH10A15 | 150V | 10A | Fast recovery |
-| D803 | FRH10A15 | 150V | 10A | Fast recovery |
-| D801 | 11EFS2 | 200V | 1A | Fast recovery |
-| D808 | 11EFS2 | 200V | 1A | Fast recovery |
+| D802 | FCH10A15 | 150V | 10A | Dual Schottky, common cathode, +23V |
+| D803 | FRH10A15 | 150V | 10A | Dual Schottky, common anode, -23V |
+| D801 | 11EFS2 | 200V | 1A | Fast recovery, +25V |
+| D808 | 11EFS2 | 200V | 1A | Fast recovery, -25V |
 
 ---
 
@@ -166,18 +181,16 @@ If forward shows OL = OPEN
 
 ### Diagnosis
 
-Measure winding resistances:
+A DMM only finds an open winding. All windings are a few turns of heavy wire and read about 0Ω when healthy, and in circuit the primary and secondary are joined through the supply (primary centre tap on +B, secondary centre tap on GND).
 
-| Winding | Expected |
-|---------|----------|
-| Primary | 0.1-0.5Ω |
-| Each Secondary | 0.1-0.5Ω |
-| Between any two isolated windings | OL (infinite) |
+| Check | Expected |
+|-------|----------|
+| Continuity 1–2, 2–3 (primary halves) | ~0Ω |
+| Continuity 4–5, 5–6, 6–7 (secondary) | ~0Ω |
+| Inductance 1–2 vs 2–3 (LCR meter) | Equal within a few percent |
+| Small-signal ratio, 5–6 ÷ 1–2 | 1.6 |
 
-**Failure Indicators:**
-- 0.0Ω on any winding = shorted turns
-- OL on any winding = open circuit
-- Low resistance between windings = insulation breakdown
+Condemn the transformer only after the gate drive, rectifiers, snubbers and rail loads are proven good and the series-lamp power-up still shows heavy current.
 
 ### Repair
 
@@ -199,7 +212,7 @@ When diagnosing DC/DC converter problems, understand the typical failure cascade
 Initial Fault (e.g., speaker short)
             │
             ▼
-Output transistors fail (dead short on ±25V)
+Output transistors fail (dead short on ±23V)
             │
             ▼
 Massive current through secondary rectifiers
@@ -211,7 +224,7 @@ Rectifiers may short OR current reflects to primary
 FETs fail (overcurrent or shoot-through)
             │
             ▼
-Gate drivers may fail (trying to drive shorted FETs)
+Gate resistors / turn-off transistors damaged (shorted FET puts +B on the gate)
             │
             ▼
 PWM controller may fail (overvoltage transients)

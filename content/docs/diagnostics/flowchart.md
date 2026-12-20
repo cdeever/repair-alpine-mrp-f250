@@ -27,13 +27,13 @@ digraph smoke {
     preamp_area [label="Preamp\nArea", fillcolor="#e0e0e0"]
 
     check_output [label="Check\nQ161-162, Q261-262\nQ361-362, Q461-462", fillcolor="#d9e8fb"]
-    check_power [label="Check\nQ903-906, Q901-902\nD801-803, D808", fillcolor="#d9e8fb"]
-    remove_fets [label="Remove FETs Q903-906\nApply power\nw/current limit", fillcolor="#d9e8fb"]
+    check_power [label="Check\nQ903-906, gate network\nR915/R916, C901/C902\nD801-803, D808", fillcolor="#d9e8fb"]
+    remove_fets [label="Remove FETs Q903-906\nApply 14.4V\n300mA limit", fillcolor="#d9e8fb"]
     check_preamp [label="Check ±14V Rails\nand Op-Amps\nIC501-518, Q801-802", fillcolor="#d9e8fb"]
 
-    still_draws [label="Still draws\nhigh current?", shape=diamond, fillcolor="#fff2cc"]
-    yes_short [label="Short on secondary\nCheck D801-808\nT901, Rails", fillcolor="#ffcccc"]
-    no_fets [label="FETs or gate drivers\nwere the problem", fillcolor="#d9fbd9"]
+    still_draws [label="Draws more\nthan 100mA?", shape=diamond, fillcolor="#fff2cc"]
+    yes_short [label="Fault is not the FETs:\nsnubber caps C901/C902,\nC905/C906, control circuit", fillcolor="#ffcccc"]
+    no_fets [label="Scope gate pads,\ncheck rectifiers and rails,\nthen staged power-up", fillcolor="#d9fbd9"]
 
     output_fail [label="Output stage\nfailure", fillcolor="#ffcccc"]
     dcdc_fail [label="DC/DC converter\nfailure", fillcolor="#ffcccc"]
@@ -145,7 +145,7 @@ digraph fuses {
     yes_short [label="Short is before FETs:\n• Fuse holder\n• Wiring\n• L920\n• Capacitors", fillcolor="#ffcccc"]
 
     no_fets [label="FETs were shorted", fillcolor="#fff2cc"]
-    check_cause [label="Check what killed FETs:\n• Q901/Q902\n• Secondary diodes\n• Transformer", fillcolor="#d9e8fb"]
+    check_cause [label="Check what killed FETs:\n• Gate network, gate waveforms\n• Tab insulation\n• Secondary diodes, rail loads\n• Transformer (last)", fillcolor="#d9e8fb"]
 
     start -> remove -> still_q
     still_q -> yes_short [label="YES"]
@@ -196,11 +196,11 @@ digraph voltage_drop {
     question [label="How far does\nit drop?", shape=diamond, fillcolor="#fff2cc"]
 
     near_zero [label="Near 0V\nDead Short", fillcolor="#ff9999"]
-    clamped [label="~8-10V\nClamped", fillcolor="#ffcccc"]
+    clamped [label="Sags to ~8-10V\nat the current limit", fillcolor="#ffcccc"]
     unstable [label="~12V but\nunstable", fillcolor="#fff2cc"]
 
     check_short [label="Check for shorted\nFET or diode", fillcolor="#d9e8fb"]
-    check_gate [label="FETs in linear mode\nCheck gate drivers\nQ901/Q902", fillcolor="#d9e8fb"]
+    check_gate [label="Is the limit above\nidle current (0.5-1.2A)?\nIf not, the test is invalid.\nIf yes: gate waveforms,\nFET type, heatsinking", fillcolor="#d9e8fb"]
     check_marginal [label="Marginal component\nor connection issue", fillcolor="#d9e8fb"]
 
     start -> question
@@ -220,8 +220,8 @@ digraph voltage_drop {
 
 | Symptom | Most Likely Cause | First Check |
 |---------|-------------------|-------------|
-| Smokes immediately | Shorted FET or diode | Remove FETs, check D801-808 |
-| Smokes after delay | Thermal runaway | Gate drivers Q901/Q902 |
+| Smokes immediately | Shorted FET, diode or snubber capacitor | Remove FETs, check D801-808, C901/C902 |
+| Smokes after delay | FETs partly on or cross-conducting | Gate pad waveforms, R909–R912, Q901/Q902 |
 | No LED | No power input | Fuses, wiring, remote |
 | LED on, no sound | Mute active or preamp | ±14V rails, mute circuit |
 | One channel dead | Channel-specific failure | That channel's transistors |

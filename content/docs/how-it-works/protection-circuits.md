@@ -5,7 +5,7 @@ weight: 4
 
 # Protection Circuits
 
-The MRP-F250 includes multiple protection circuits to prevent damage from fault conditions. These circuits monitor various parameters and activate a mute function when problems are detected.
+The MRP-F250 includes multiple protection circuits to prevent damage from fault conditions. These circuits monitor various parameters and either mute the audio or shut down the DC/DC converter through IC920. Block names below are the ones printed on schematic 3/3 (manual page 11).
 
 ## Protection Overview
 
@@ -26,16 +26,16 @@ digraph protection_system {
             style="invis"
             rank=same
 
-            current [label="Output Current\nDetect\nQ163/263/363/463", fillcolor="#fff2cc"]
+            current [label="Output Current\nDetect\nQ163-Q463, Q926/Q927", fillcolor="#fff2cc"]
             thermal [label="Thermal\nDetect\nTH920-924", fillcolor="#fff2cc"]
-            voltage [label="+B Voltage\nDetect\nOver/Under", fillcolor="#fff2cc"]
-            dc [label="DC Offset\nDetect", fillcolor="#fff2cc"]
-            settime [label="Set Time\nMute\nQ930", fillcolor="#fff2cc"]
+            voltage [label="+B Voltage\nDetect\nD922 / Q930", fillcolor="#fff2cc"]
+            dc [label="DC Offset\nDetect\nQ928/Q929", fillcolor="#fff2cc"]
+            settime [label="Set Time\nMute\nQ922", fillcolor="#fff2cc"]
         }
 
         // Logic and driver
         logic [label="Mute Logic\n(Combines all fault signals)", fillcolor="#d9e8fb"]
-        driver [label="Mute Driver\nQ926/Q927", fillcolor="#d9e8fb"]
+        driver [label="Mute Driver\nQ923/Q924/Q925", fillcolor="#d9e8fb"]
 
         // Output
         mute [label="Mute Transistors\nQ152/Q252/Q352/Q452", fillcolor="#ffd9d9"]
@@ -88,89 +88,89 @@ digraph protection_system {
 
 ### 3. Thermal Detection
 
-**Purpose:** Prevents overheating damage to amplifier and speakers
+**Purpose:** Prevents overheating damage
 
 **Components:**
-- TH920-TH924: 100K NTC thermistors
+- TH920–TH924: 100K thermistors fed from the 5V reference
+- R932 (6.8kΩ) under TH920; R933–R936 (2.7kΩ) under TH921–TH924
+- D923, D924, D925 (DAN202): combine the detector outputs
 
-**Locations:**
+**Locations (from the block diagram, which shows separate power supply and output thermal detectors):**
 
-| Thermistor | Location | Monitors |
-|------------|----------|----------|
-| TH920 | Near DC/DC | Power supply temperature |
-| TH921-TH924 | Near output stages | Amplifier temperature |
+| Thermistor | Monitors |
+|------------|----------|
+| TH920 | Power supply |
+| TH921-TH924 | Output stages |
 
 **Operation:**
-- Thermistor resistance decreases as temperature increases
-- At threshold temperature, protection activates
-- Amplifier mutes until temperature drops
+- Each thermistor forms a divider with its resistor; the divider voltage rises as the thermistor heats ("Hot = Hi, Cool = Low" on the schematic)
+- The highest divider voltage reaches **IC920 pin 1** through the diodes
+- Pin 1 normally sits near 1.6V, below the 2.5V on pin 2. When pin 1 exceeds pin 2, IC920 cuts back the converter drive
+
+A thermal fault therefore shuts down the power supply itself, not just the audio.
 
 ### 4. Over-Voltage Detection
 
-**Purpose:** Protects against excessive supply voltage
-
 **Components:**
-- Zener diodes in voltage sensing network
-- D922 (UDZS15B) - 15V Zener
+- D922 (UDZS15B, 15V zener) from REM ON+B, with R946 (18kΩ) to ground
 
 **Operation:**
-- Monitors +B supply voltage
-- If voltage exceeds ~16V, protection activates
-- Prevents damage from alternator voltage spikes
+- When +B exceeds roughly 16V the zener conducts and raises the same IC920 pin 1 line used by the thermal detectors
+- The converter drive is cut back
 
 ### 5. Under-Voltage Detection
 
-**Purpose:** Prevents operation at too-low voltage (which can cause distortion and damage)
-
 **Components:**
-- D920 (SECS1E01C M) - LED (power indicator)
-- Voltage divider network
+- Q930 (DTC114EK), R944 (82kΩ), R943 (10kΩ)
+- IC920 error amplifier 2 (pins 15 and 16)
 
 **Operation:**
-- Monitors +B supply voltage
-- If voltage drops below ~10.5V, amplifier may shut down
+- With normal +B, Q930 is on and holds IC920 pin 16 at 0V
+- If +B falls too far, Q930 turns off, pin 16 rises above the 2.5V on pin 15, and IC920 stops the drive
+- The manual does not give the trip voltage. The rated operating range is 10.5–16V; from the component values the trip point is well below 10.5V
 
-### 6. Set Time Mute (Turn-On Delay)
+**Consequence for bench testing:** between the trip point and 10.5V the converter still runs, but with reduced gate drive. Do not test with a supply that has sagged into that range.
 
-**Purpose:** Prevents turn-on/turn-off transients (pops) from reaching speakers
+### 6. Set Time Mute (Turn-On Delay) and Soft Start
 
-**Components:**
-- C933 (4.7µF) - Timing capacitor
-- Q930 (DTC114EK) - Delay transistor
+**Set time mute:** Q922 (DTC114EK), with C930 (100µF) and C931 (22µF) in the mute driver, holds the audio muted while the supply starts and stops.
 
-**Operation:**
-- On power-up, mute is held active for ~1-2 seconds
-- Allows all voltages to stabilize before unmuting
-- On power-down, mute activates before rails collapse
+**Converter soft start:** C926 (100µF) from the 5V reference to IC920 pin 4, with R928 (6.8kΩ) to ground. Pin 4 starts at 5V (drive off) and decays to 0V over a second or two, so the drive builds up gradually. A failed C926 removes the soft start.
 
 ## Mute Driver Circuit
 
 **Components:**
-- Q926 (DTA114EK) - Mute control
-- Q927 (DTC114EK) - Mute control
+- Q923 (DTA114EK), Q924 (DTC144EK), Q925 (2SA1037AK)
+- D926 (DAN217), R942, R945, R938
 
 **Operation:**
-When any protection condition is detected:
-1. Mute signal goes active
-2. Q152/Q252/Q352/Q452 turn ON
-3. Audio signal is shunted to ground
-4. LED may indicate fault (depends on fault type)
+- The MUTE line to the power amplifier (schematic 2/3) sits at about -7V in normal operation
+- When a fault or the turn-on delay is active, the driver changes the MUTE line and Q152/Q252/Q352/Q452 shunt the audio signal
 
-## Key Transistors in Protection Circuit
+## Output Current and DC Offset Detectors
 
-| Transistor | Part | Function |
-|------------|------|----------|
-| Q920 | 2SA965 | Remote switch control |
-| Q921 | DTC114EK | Remote on detection |
-| Q922 | DTC114EK | DC/DC control |
-| Q923 | DTA114EK | Voltage detection |
-| Q924 | DTC144EK | Timing control |
-| Q925 | 2SA1037AK | Mute timing |
-| Q926 | DTA114EK | Mute driver |
-| Q927 | DTC114EK | Mute driver |
-| Q928 | 2SC2412K | Thermal detect |
-| Q929 | 2SC2412K | Thermal detect |
-| Q930 | DTC114EK | Set time mute |
+| Block | Transistors | Input |
+|-------|-------------|-------|
+| Output current detect | Q926 (DTA114EK), Q927 (DTC114EK), D928, C933 | OVERCURRENT line from the four channels |
+| DC offset detect | Q928, Q929 (2SC2412K), C934 (470µF) | OFFSET line from the four channels |
+
+## Key Transistors in the Control and Protection Circuits
+
+| Transistor | Part | Schematic block |
+|------------|------|-----------------|
+| Q920 | 2SA965 | Remote switch (passes +B to IC920 as REM ON+B) |
+| Q921 | DTC114EK | Remote switch (driven by the REM input) |
+| Q922 | DTC114EK | Set time mute |
+| Q923 | DTA114EK | Mute driver |
+| Q924 | DTC144EK | Mute driver |
+| Q925 | 2SA1037AK | Mute driver |
+| Q926 | DTA114EK | Output current detect |
+| Q927 | DTC114EK | Output current detect |
+| Q928 | 2SC2412K | DC offset detect |
+| Q929 | 2SC2412K | DC offset detect |
+| Q930 | DTC114EK | Under-voltage detect |
+
+D920 is the blue power LED on the separate LED board; it is not part of the protection circuit.
 
 **Note:** DTC/DTA series transistors have internal bias resistors (10K-47K typical).
 
@@ -209,6 +209,6 @@ When any protection condition is detected:
 
 ### Protection Never Triggers (When It Should)
 
-1. **Failed protection transistors** - Test Q926, Q927
+1. **Failed protection transistors** - Check Q922–Q930 against the voltage table above
 2. **Failed thermistors** - Test resistance (100K @ 25°C)
 3. **Open sense resistors** - Check R168/R169 etc.

@@ -33,6 +33,8 @@ Reference voltages for all ICs and transistors under normal operating conditions
 
 *Pin 1 varies with temperature
 
+Pins 9 and 10 are the emitter outputs (square waves; 6V is the DC average). Pins 8, 11 and 12 are fed from REM ON+B through Q920 and read 0V with the remote off. See [Power Supply]({{< relref "/docs/how-it-works/power-supply" >}}) for pin functions.
+
 ---
 
 ## Op-Amps IC501-IC518 (NJM4565M)
@@ -126,13 +128,16 @@ The four channels use identical circuits. Replace x with channel number (1, 2, 3
 | Test Point | Expected | Indicates |
 |------------|----------|-----------|
 | IC920 Pin 14 (Vref) | 5.0V | PWM controller healthy |
-| IC920 Pin 11/12 (Vcc) | 14.4V | Power to controller |
-| Q901/Q902 Emitter | 5.6V | Gate drivers powered |
+| IC920 Pin 8/11/12 | 14.4V | Remote switch Q920 on, power to controller |
+| IC920 Pin 9/10 | 6V average | Controller is switching |
+| Q901/Q902 Emitter | 5.6V average | Drive reaching the gate bus |
 | +14V Rail | +14V | Preamp power OK |
 | -14V Rail | -14V | Preamp power OK |
-| +25V Rail | +25V | Output stage power OK |
-| -25V Rail | -25V | Output stage power OK |
+| +23V Rail (C806) | +23V | Output stage power OK |
+| -23V Rail (C807) | -23V | Output stage power OK |
+| +25V Rail (C802) | +25V | Driver stage power OK |
+| -25V Rail (C803) | -25V | Driver stage power OK |
 
 ### Voltage Tolerance
 
-Most voltages should be within ±10% of nominal values. Significant deviations indicate problems in that circuit.
+Most voltages should be within ±10% of nominal values at 14.4V input. The ±23V and ±25V rails are unregulated and scale with the input voltage (about 1.6 × input on the ±23V rail), so allow for that when testing at 12–13.8V.

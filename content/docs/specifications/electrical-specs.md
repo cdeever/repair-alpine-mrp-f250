@@ -105,10 +105,12 @@ Complete electrical specifications from the Alpine service manual.
 
 | Rail | Voltage | Purpose |
 |------|---------|---------|
-| +25V | +25VDC | Output stage positive |
-| -25V | -25VDC | Output stage negative |
-| +23V | +23VDC | Driver stage positive |
-| -23V | -23VDC | Driver stage negative |
+| +23V | +23VDC | Output stage positive ("POWER"), feeds +14V regulator |
+| -23V | -23VDC | Output stage negative ("POWER"), feeds -14V regulator |
+| +25V | +25VDC | Driver / first-amp stage positive ("DRIVER") |
+| -25V | -25VDC | Driver / first-amp stage negative ("DRIVER") |
 | +14V | +14VDC | Preamp positive |
 | -14V | -14VDC | Preamp negative |
 | +5V | +5VDC | Reference (IC920) |
+
+The ±23V and ±25V values apply at 14.4V input. The converter is unregulated, so these rails scale with the input voltage.

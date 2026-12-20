@@ -15,11 +15,17 @@ Key components commonly needed for repairs. For the complete parts list, refer t
 |-----|-------------|-------------|-----|
 | Q903-Q906 | 48E39087S01 | FET, 2SK3662 | 4 |
 
-### Gate Drivers
+### Gate Turn-Off Transistors and Gate Network
 
 | Ref | Part Number | Description | Qty |
 |-----|-------------|-------------|-----|
 | Q901, Q902 | 48E39095S01 | TR, 2SB1132(Q)-T100 | 2 |
+| D901, D902 | 48E38239S01 | DIODE, DAN202K-T146 | 2 |
+| R909-R912 | 06E38182S01 | RES, 2.2Ω 1/10W (gate) | 4 |
+| R905, R906 | 06E38197S01 | RES, 10Ω 1/4W (series) | 2 |
+| R903, R904 | 06E38208S01 | RES, 470Ω 1/4W (pull-down) | 2 |
+| R915, R916 | 06E38197S01 | RES, 10Ω 1/4W (snubber) | 2 |
+| C901, C902 | 08E38228S01 | CAP, CER. 0.01µF (snubber) | 2 |
 
 ### Rectifier Diodes
 
@@ -150,6 +156,9 @@ Based on typical failures, consider stocking:
 ### DC/DC Converter Kit
 - Q903-Q906: 2SK3662 × 4
 - Q901, Q902: 2SB1132 × 2
+- D901, D902: DAN202K × 2
+- R909-R912: 2.2Ω × 4; R905, R906, R915, R916: 10Ω × 4
+- C901, C902: 0.01µF × 2; C926: 100µF/16V × 1
 - D801, D808: 11EFS2 × 2
 - D802: FCH10A15 × 1
 - D803: FRH10A15 × 1

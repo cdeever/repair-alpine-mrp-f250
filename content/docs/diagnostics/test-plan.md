@@ -5,7 +5,7 @@ weight: 1
 
 # Diagnostic Test Plan
 
-This test plan was developed for a specific failure case but applies to general DC/DC converter and power supply troubleshooting.
+This test plan was developed for a specific failure case but applies to general DC/DC converter and power supply troubleshooting. Circuit details are from schematic 3/3 (service manual page 11); see [Power Supply]({{< relref "/docs/how-it-works/power-supply" >}}).
 
 {{< hint info >}}
 **Fresh Start Approach:** This plan is structured to verify everything from scratch, setting aside previous assumptions. Let the measurements guide the diagnosis.
@@ -15,25 +15,35 @@ This test plan was developed for a specific failure case but applies to general 
 
 - Smoked twice (original failure + after FET replacement)
 - No visible damage on PCB
-- IC920 (PWM controller) verified producing pulses
-- With FETs installed: 12V input dropped to 8V, current climbed to 1.2A before smoke
+- IC920 (PWM controller) reported producing pulses
+- With FETs installed: bench supply set to 12V fell to 8V at about 1.2A, then smoke
 - Output transistors tested OK
 - B+ to GND resistance unstable (rises then falls)
+
+{{< hint warning >}}
+**The 8V / 1.2A reading is not a fault signature by itself.** The manual's no-signal current is 0.5–1.2A at 14.4V and the operating range is 10.5–16V. A supply limited near 1A sags on a healthy unit too. Do not repeat that test condition; use the staged power-up below.
+{{< /hint >}}
+
+## Questions to Answer Before Any Testing
+
+| Question | Why it matters | Answer |
+|----------|----------------|--------|
+| Which part actually smoked? | Narrows the fault. Inspect R915/R916, R909–R912, R905/R906 and the FET bodies under magnification | |
+| Which FETs are fitted now? | The original 2SK3662 is a logic-level part in a fully insulated package | |
+| Do the fitted FETs have exposed metal tabs? | Bare tabs on the shared heatsink short the two primary ends together | |
+| Were the FETs clamped to the heatsink during the last test? | A TO-220 in free air overheats at a few watts | |
+| What current limit was set on the bench supply? | Below about 1.2A the result means nothing | |
 
 ## Pre-Test Setup
 
 - [ ] Remove Q903, Q904, Q905, Q906 (switching FETs)
 - [ ] Disconnect any speaker connections
 - [ ] Disconnect RCA inputs
-- [ ] Ensure remote turn-on wire is connected (or jump REM to B+)
+- [ ] Have a way to switch REM separately from B+ (a clip lead from B+ to REM)
 
 ---
 
-## Phase 0: Fresh Start - Visual & Basic Verification
-
-{{< hint warning >}}
-**START HERE** - Before any electrical tests, verify the fundamentals with fresh eyes.
-{{< /hint >}}
+## Phase 0: Visual & Basic Verification
 
 ### 0.1 Visual Inspection
 
@@ -42,269 +52,258 @@ Examine the entire board carefully under good lighting (magnification helps).
 | Check | Location | Observations |
 |-------|----------|--------------|
 | Burned/discolored components | Entire board | |
+| Discolored or cracked SMD resistors | R905, R906, R909–R912, R915, R916, R901–R904 | |
 | Burned traces or pads | Near power section | |
-| Cracked solder joints | Around transformer T901 | |
+| Cracked solder joints | Around transformer T901, L920 | |
 | Bulging capacitors | C905, C906, C806, C807 | |
 | Physical damage to FET pads | Q903-Q906 locations | |
-| Solder bridges | All ICs, fine-pitch areas | |
-| Loose wires or connectors | All connectors | |
+| Solder bridges | IC920, FET pads | |
 | Signs of previous repair | Entire board | |
 
 ### 0.2 Basic Continuity (Power Off, FETs Removed)
 
 | Test | From | To | Expected | Actual | Pass/Fail |
 |------|------|-----|----------|--------|-----------|
-| Fuse F901 | Pin 1 | Pin 2 | <0.1Ω (or OL if blown) | | |
-| Fuse F902 | Pin 1 | Pin 2 | <0.1Ω (or OL if blown) | | |
-| Ground continuity | CN921 GND | Heatsink | <0.5Ω | | |
-| Ground continuity | CN921 GND | Secondary GND pad | <0.5Ω | | |
-| B+ path | CN921 B+ | After L920 | <1Ω | | |
+| Fuse F901 | Blade 1 | Blade 2 | <0.1Ω | | |
+| Fuse F902 | Blade 1 | Blade 2 | <0.1Ω | | |
+| B+ path | CN921 BATTERY | T901 pin 2 | <1Ω (through fuses and L920) | | |
+| Primary half A | T901 pin 2 | Q903/Q905 drain pads | ~0Ω | | |
+| Primary half B | T901 pin 2 | Q904/Q906 drain pads | ~0Ω | | |
+| Ground | CN921 GND | FET source pads | <0.5Ω | | |
+| Ground | CN921 GND | T901 pin 5 | <0.5Ω (through L801) | | |
 
 ### 0.3 Dead Short Check (Power Off, FETs Removed)
 
-Quick check for obvious shorts before applying power.
-
 | Test | Positive | Negative | Expected | Actual | Pass/Fail |
 |------|----------|----------|----------|--------|-----------|
-| B+ to GND | B+ terminal | GND terminal | >10Ω initially, rising | | |
-| Primary winding to GND | T901 primary | GND | OL or very high | | |
+| B+ to GND | B+ terminal | GND terminal | Starts low and climbs as C905/C906 charge; must not settle below a few hundred Ω | | |
+| B+ to heatsink | B+ terminal | Heatsink | Not near 0Ω | | |
+
+A steady reading near 10Ω from B+ to GND points at a shorted snubber capacitor (C901 or C902).
 
 ---
 
-## Phase 1: PWM Controller Verification
+## Phase 1: Gate Network and Snubbers (Power Off)
 
 {{< hint danger >}}
-**RE-VERIFY FROM SCRATCH** - Previous tests indicated IC920 was working, but let's confirm with fresh measurements.
+**HIGHEST PRIORITY.** Two FETs shorted in the original failure. A shorted FET puts battery voltage onto its gate, which commonly opens the 2.2Ω gate resistor and stresses the turn-off transistor.
 {{< /hint >}}
 
-### 1.1 Unpowered IC920 Checks
+Side A is Q903 + Q905. Side B is Q904 + Q906.
 
-| Test | Measurement | Expected | Actual | Pass/Fail |
-|------|-------------|----------|--------|-----------|
-| Pin 4 to GND | Continuity | <1Ω | | |
-| Pin 7 to GND | Continuity | <1Ω | | |
-| Pin 16 to GND | Continuity | <1Ω | | |
-| Pin 11 to B+ rail | Continuity | Low Ω | | |
-| Pin 12 to B+ rail | Continuity | Low Ω | | |
+### 1.1 Resistors and Capacitors
 
-### 1.2 Powered IC920 Checks (FETs Removed)
+| Component | Function | Expected | Measured | Pass/Fail |
+|-----------|----------|----------|----------|-----------|
+| R909 | Q903 gate resistor | 2.2Ω | | |
+| R911 | Q905 gate resistor | 2.2Ω | | |
+| R910 | Q904 gate resistor | 2.2Ω | | |
+| R912 | Q906 gate resistor | 2.2Ω | | |
+| R905 | Side A series resistor | 10Ω | | |
+| R906 | Side B series resistor | 10Ω | | |
+| R903 | Side A gate pull-down | 470Ω | | |
+| R904 | Side B gate pull-down | 470Ω | | |
+| R901 | IC output A pull-down | 1kΩ | | |
+| R902 | IC output B pull-down | 1kΩ | | |
+| R915 | Snubber A | 10Ω | | |
+| R916 | Snubber B | 10Ω | | |
+| C901 | Snubber A, 0.01µF | Not shorted | | |
+| C902 | Snubber B, 0.01µF | Not shorted | | |
 
-**Setup:** Bench supply at 14.4V, 200mA current limit, REM jumpered to B+
+Measure each gate resistor from the FET gate pad to the gate bus, so the reading includes the solder joints. Gate pad to GND should read about 470Ω on all four pads.
 
-| Pin | Function | Expected | Actual | Pass/Fail |
-|-----|----------|----------|--------|-----------|
-| 11 | Vcc | 14.4V | | |
-| 12 | Vcc | 14.4V | | |
-| 14 | Vref (5V reference) | 5.0V ±0.1V | | |
-| 4, 7, 16 | GND | 0V | | |
-| 5 | Ct (timing cap) | ~1.8V DC | | |
-| 6 | Rt (timing resistor) | ~3.8V DC | | |
-| 15 | Dead time control | ~2.5V DC | | |
+### 1.2 Q901, Q902 - 2SB1132 (PNP) Turn-Off Transistors
 
-### 1.3 PWM Output Verification (Oscilloscope Required)
-
-**Setup:** Same as 1.2, probe on IC920 outputs
-
-| Test Point | Expected | Actual | Pass/Fail |
-|------------|----------|--------|-----------|
-| Pin 8 (Output A) | Square wave, ~100-200kHz | Freq: _____ | |
-| Pin 11 (Output B) | Square wave, ~100-200kHz | Freq: _____ | |
-| Duty cycle | ~45% (with dead time) | _____ % | |
-| Amplitude | 0V to ~14V | _____ V | |
-| Phase relationship | A & B opposite phase | Yes / No | |
-
-{{< hint info >}}
-**Note:** If PWM outputs are absent or abnormal, stop here - the controller or its support components need attention before proceeding.
-{{< /hint >}}
-
----
-
-## Phase 2: Gate Driver Transistors
-
-{{< hint danger >}}
-**HIGHEST PRIORITY** - If damaged, FETs receive improper gate drive and run in linear mode causing thermal runaway.
-{{< /hint >}}
-
-### Q901, Q902 - 2SB1132 (PNP)
-
-**Test Method:** IN-CIRCUIT (preliminary), OUT-OF-CIRCUIT (if suspicious)
-
-**Location:** Near transformer T901, power supply section (page 8, area D4-D5)
+Base is on the IC920 output, emitter on the gate bus, collector on GND.
 
 | Test | Red Lead | Black Lead | Expected | Actual | Pass/Fail |
 |------|----------|------------|----------|--------|-----------|
 | **Q901** |||||
-| B-E forward | Base | Emitter | 0.5-0.7V | | |
-| B-C forward | Base | Collector | 0.5-0.7V | | |
-| E-B reverse | Emitter | Base | OL | | |
-| C-B reverse | Collector | Base | OL | | |
-| E-C | Emitter | Collector | OL | | |
-| C-E | Collector | Emitter | OL | | |
+| E-B forward | Emitter | Base | 0.5-0.7V | | |
+| C-B forward | Collector | Base | 0.5-0.7V | | |
+| B-E reverse | Base | Emitter | See note | | |
+| B-C reverse | Base | Collector | OL or high | | |
 | **Q902** |||||
-| B-E forward | Base | Emitter | 0.5-0.7V | | |
-| B-C forward | Base | Collector | 0.5-0.7V | | |
-| E-B reverse | Emitter | Base | OL | | |
-| C-B reverse | Collector | Base | OL | | |
-| E-C | Emitter | Collector | OL | | |
-| C-E | Collector | Emitter | OL | | |
+| E-B forward | Emitter | Base | 0.5-0.7V | | |
+| C-B forward | Collector | Base | 0.5-0.7V | | |
+| B-E reverse | Base | Emitter | See note | | |
+| B-C reverse | Base | Collector | OL or high | | |
 
-**Failure Indicators:**
-- Low resistance in any "OL" test = shorted junction
-- No reading in forward tests = open junction
-- In-circuit readings may show lower than expected due to parallel components
+**Note:** In circuit, base to emitter is paralleled by R905/R906 + D901/D902, so "base positive, emitter negative" shows the diode (about 0.6V), not OL. Emitter to collector is paralleled by 470Ω. If a reading is doubtful, lift the part and test it alone.
 
 **Part Number:** 48E39095S01 (2SB1132)
 
+### 1.3 D901, D902 - DAN202 Dual Diodes
+
+| Diode | Forward, each half | Reverse, each half | Pass/Fail |
+|-------|--------------------|--------------------|-----------|
+| D901 | 0.5-0.7V / Actual: _____ | OL / Actual: _____ | |
+| D902 | 0.5-0.7V / Actual: _____ | OL / Actual: _____ | |
+
 ---
 
-## Phase 3: Secondary Rectifier Diodes
+## Phase 2: Secondary Rectifier Diodes (Power Off)
 
 {{< hint warning >}}
-**HIGH PRIORITY** - Shorted rectifier = dead short on transformer secondary = massive primary current
+**HIGH PRIORITY** - A shorted rectifier is a short across the transformer secondary.
 {{< /hint >}}
 
-**Test Method:** IN-CIRCUIT (preliminary), OUT-OF-CIRCUIT (if suspicious)
+D802 and D803 are dual diodes in three-lead packages. Test each half.
 
-### D802 - FCH10A15 (Fast Recovery)
-### D803 - FRH10A15 (Fast Recovery)
+### D802 - FCH10A15 (Schottky, common cathode) → +23V
+### D803 - FRH10A15 (Schottky, common anode) → -23V
 
-**Location:** Near transformer T901, secondary side
+| Diode | Forward, each half | Reverse, each half | Pass/Fail |
+|-------|--------------------|--------------------|-----------|
+| D802 | 0.2-0.5V / Actual: _____ / _____ | See note / Actual: _____ / _____ | |
+| D803 | 0.2-0.5V / Actual: _____ / _____ | See note / Actual: _____ / _____ | |
 
-| Diode | Forward (Red→Anode) | Reverse (Red→Cathode) | Pass/Fail |
-|-------|---------------------|----------------------|-----------|
-| D802 | Expected: 0.3-0.5V / Actual: _____ | Expected: OL / Actual: _____ | |
-| D803 | Expected: 0.3-0.5V / Actual: _____ | Expected: OL / Actual: _____ | |
-
-### D801, D808 - 11EFS2 (Fast Recovery)
+### D801, D808 - 11EFS2 → ±25V
 
 | Diode | Forward (Red→Anode) | Reverse (Red→Cathode) | Pass/Fail |
 |-------|---------------------|----------------------|-----------|
-| D801 | Expected: 0.4-0.6V / Actual: _____ | Expected: OL / Actual: _____ | |
-| D808 | Expected: 0.4-0.6V / Actual: _____ | Expected: OL / Actual: _____ | |
+| D801 | 0.4-0.6V / Actual: _____ | See note / Actual: _____ | |
+| D808 | 0.4-0.6V / Actual: _____ | See note / Actual: _____ | |
+
+**Note:** In circuit, the reverse reading charges the filter capacitors through the winding, so it starts low and climbs. A reading that stays near 0V in both directions means shorted.
+
+---
+
+## Phase 3: Secondary Rail Load Test (Power Off)
+
+Measure resistance from each rail to GND. Readings drift as capacitors charge; note the settled value and compare the positive and negative rails with each other.
+
+| Rail | Test Point | Expected | Actual (settled) | Pass/Fail |
+|------|------------|----------|------------------|-----------|
+| +23V | C806 positive | >100Ω, similar to -23V | | |
+| -23V | C807 negative | >100Ω, similar to +23V | | |
+| +25V | C802 positive | >100Ω | | |
+| -25V | C803 negative | >100Ω | | |
+| +14V | Any op-amp pin 8 | >100Ω | | |
+| -14V | Any op-amp pin 4 | >100Ω | | |
 
 **Failure Indicators:**
-- Reverse direction shows ANY voltage reading = shorted
-- Forward shows OL = open
-- Forward shows very low (<0.2V) = likely shorted
+- Very low resistance (<10Ω) that doesn't rise = short on that rail
+- One polarity much lower than the other = leaky component on that rail
+
+Also check the regulators Q801 (2SC3421, NPN) and Q802 (2SA1358, PNP) with a diode test: two junctions of 0.5-0.7V each, no collector-emitter short.
 
 ---
 
-## Phase 4: Transformer T901
+## Phase 4: Transformer T901 (Power Off)
 
-**Test Method:** IN-CIRCUIT
+**Pins:** primary 1 – 2 (centre tap, +B) – 3. Secondary 4 – 5 (centre tap, GND via L801) – 6 – 7.
 
-**Location:** Large component, center of power supply area
+| Test | Pins | Expected | Actual | Pass/Fail |
+|------|------|----------|--------|-----------|
+| Primary half A | 1 – 2 | Continuity, ~0Ω | | |
+| Primary half B | 2 – 3 | Continuity, ~0Ω | | |
+| Secondary half | 4 – 5 | Continuity, ~0Ω | | |
+| Secondary half | 5 – 6 | Continuity, ~0Ω | | |
+| Extension | 6 – 7 | Continuity, ~0Ω | | |
 
-**Transformer Ratio:** 5:8:1 (Part: 25E39082S01)
+{{< hint warning >}}
+**A DMM cannot detect shorted turns.** These windings are a few turns of heavy wire and read 0.0Ω when healthy. Only an open winding shows up here. In circuit, primary to secondary is not open either: it reads the same as B+ to GND.
+{{< /hint >}}
 
-| Winding | Pins | Expected | Actual | Pass/Fail |
-|---------|------|----------|--------|-----------|
-| Primary | (identify from schematic) | 0.1-0.5Ω | | |
-| Secondary 1 | | 0.1-0.5Ω | | |
-| Secondary 2 | | Very low | | |
-| Pri to Sec1 | | OL (∞) | | |
-| Pri to Sec2 | | OL (∞) | | |
-| Sec1 to Sec2 | | OL (∞) | | |
+**Optional checks for shorted turns:**
+- **LCR meter:** inductance of 1–2 and 2–3 should match within a few percent.
+- **Signal generator:** with the FETs removed, drive pins 1–2 with a small 40–50kHz sine and scope pins 5–6. Keep the secondary below about 0.2V peak so the rectifiers stay off. Expect 1.6 × the primary voltage. A shorted turn loads the generator heavily and collapses the output.
 
-**Failure Indicators:**
-- Any winding reads 0.0Ω = shorted turns
-- Any winding reads OL = open winding
-- Reading between isolated windings ≠ OL = insulation breakdown
-
----
-
-## Phase 5: Secondary Rail Load Test
-
-**Test Method:** IN-CIRCUIT (FETs removed)
-
-**Procedure:** Measure resistance from each rail point to GND. Readings will drift as capacitors charge - note the final settled value.
-
-| Rail | Test Point | To GND | Expected | Actual (settled) | Pass/Fail |
-|------|------------|--------|----------|------------------|-----------|
-| +25V | Find on PCB | GND | >100Ω | | |
-| -25V | Find on PCB | GND | >100Ω | | |
-| +23V | Find on PCB | GND | >100Ω | | |
-| -23V | Find on PCB | GND | >100Ω | | |
-| +14V | Find on PCB | GND | >100Ω | | |
-| -14V | Find on PCB | GND | >100Ω | | |
-
-**Failure Indicators:**
-- Very low resistance (<10Ω) that doesn't rise = dead short on that rail
-- Resistance rises then falls continuously = leaky component
+If neither is available, the series-lamp power-up in Stage C is the practical test.
 
 ---
 
-## Phase 6: Voltage Regulator Transistors
+## Phase 5: Control Circuit, Powered, FETs Removed
 
-**Test Method:** IN-CIRCUIT (preliminary)
+**Setup:** Bench supply at 14.4V, 300mA current limit, B+ and GND connected, REM open.
 
-### Q801 - 2SC3421 (NPN) - +14V Regulator
-### Q802 - 2SA1358 (PNP) - -14V Regulator
+### 5.1 Standby
 
-**Location:** See page 8, near C806/C807
+| Check | Expected | Actual | Pass/Fail |
+|-------|----------|--------|-----------|
+| Supply current, REM open | ~0mA (manual: 0.1mA after 15 s) | | |
+| IC920 pin 12 | 0V (Q920 is off) | | |
 
-| Test | Red Lead | Black Lead | Expected | Actual | Pass/Fail |
-|------|----------|------------|----------|--------|-----------|
-| **Q801 (NPN)** |||||
-| B-E forward | Base | Emitter | 0.5-0.7V | | |
-| B-C forward | Base | Collector | 0.5-0.7V | | |
-| E-B reverse | Emitter | Base | OL | | |
-| C-B reverse | Collector | Base | OL | | |
-| **Q802 (PNP)** |||||
-| B-E forward | Emitter | Base | 0.5-0.7V | | |
-| B-C forward | Collector | Base | 0.5-0.7V | | |
-| E-B reverse | Base | Emitter | OL | | |
-| C-B reverse | Base | Collector | OL | | |
+Now connect REM to B+.
+
+### 5.2 IC920 DC Voltages (REM on)
+
+| Pin | Function | Expected | Actual | Pass/Fail |
+|-----|----------|----------|--------|-----------|
+| 12, 8, 11 | Vcc and output collectors | 14.4V | | |
+| 14, 13 | Vref, output control | 5.0V ±0.1V | | |
+| 7 | GND | 0V | | |
+| 4 | Dead-time / soft start | 5V at switch-on, falls to 0V in 1–3 s | | |
+| 5 | CT | ~1.8V | | |
+| 6 | RT | ~3.8V | | |
+| 1 | Protection input | ~1.6V, must be below pin 2 | | |
+| 2 | 2.5V reference | 2.5V | | |
+| 15 | 2.5V reference | 2.5V | | |
+| 16 | Under-voltage input | 0V, must be below pin 15 | | |
+| 3 | Feedback | ~0.1V | | |
+| 9, 10 | Emitter outputs | ~6V average on a DMM | | |
+
+| Check | Expected | Actual | Pass/Fail |
+|-------|----------|--------|-----------|
+| Supply current, REM on, FETs out | Well under 100mA | | |
+
+If pin 4 does not fall to 0V, suspect C926 or R928. If pin 4 is at 0V the instant REM is applied, C926 has lost its capacitance and there is no soft start.
+
+### 5.3 IC920 Outputs (Oscilloscope)
+
+| Test Point | Expected | Actual | Pass/Fail |
+|------------|----------|--------|-----------|
+| Pin 9 | Square wave, ~46kHz | Freq: _____ | |
+| Pin 10 | Square wave, ~46kHz | Freq: _____ | |
+| Amplitude | 0V to about 12V | _____ V | |
+| Duty cycle | Just under 50% each | _____ % | |
+| Phase | Never high at the same time | Yes / No | |
+
+Pins 8 and 11 are tied to the supply and show steady 14.4V. They are not the outputs.
+
+### 5.4 Gate Pads (Oscilloscope)
+
+Probe each of the four FET gate pads.
+
+| Gate pad | Amplitude (~11-12V) | Falling edge fast and clean | Pass/Fail |
+|----------|---------------------|-----------------------------|-----------|
+| Q903 | _____ V | | |
+| Q905 | _____ V | | |
+| Q904 | _____ V | | |
+| Q906 | _____ V | | |
+
+Then solder a 10nF capacitor from one gate pad to its source pad on each side, to stand in for the FET gates, and repeat:
+
+| Side | Rising edge | Falling edge | Overlap with other side | Pass/Fail |
+|------|-------------|--------------|-------------------------|-----------|
+| A (Q903/Q905) | | | None | |
+| B (Q904/Q906) | | | None | |
+
+**Reading the result:**
+- Fast fall, a small fraction of a microsecond = Q901/Q902 working
+- Slow exponential fall lasting several microseconds = turn-off transistor on that side is not conducting
+- No signal on one pad only = that pad's 2.2Ω resistor is open
+- Low amplitude on one side = R905/R906, D901/D902 or the IC output on that side
+
+Remove the test capacitors afterwards.
+
+{{< hint info >}}
+**Stop here if any gate waveform is wrong.** Do not fit FETs until all four pads are correct.
+{{< /hint >}}
 
 ---
 
-## Phase 7: Control/Protection Circuit Transistors
+## Phase 6: Control/Protection Transistors (only if Phase 5 fails)
 
-**Test Method:** IN-CIRCUIT (preliminary)
+Use the powered voltages from [Terminal Voltages]({{< relref "/docs/diagnostics/terminal-voltages" >}}) rather than in-circuit diode tests; the DTA/DTC parts have built-in resistors and do not test like plain transistors.
 
-| Transistor | Type | B-E Fwd | B-C Fwd | All Others OL? |
-|------------|------|---------|---------|----------------|
-| Q920 | 2SA965 PNP | | | |
-| Q921 | DTC114EK NPN w/R | ~0.7V | ~0.7V | |
-| Q922 | DTC114EK NPN w/R | ~0.7V | ~0.7V | |
-| Q923 | DTA114EK PNP w/R | ~0.7V | ~0.7V | |
-| Q924 | DTC144EK NPN w/R | ~0.7V | ~0.7V | |
-| Q925 | 2SA1037AK PNP | | | |
-
-**Note:** DTC/DTA series have internal bias resistors - readings may vary from standard transistors
-
----
-
-## Phase 8: Support Components Quick Check
-
-**Test Method:** IN-CIRCUIT
-
-### Gate Resistors
-
-| Component | Value | Measured | Pass/Fail |
-|-----------|-------|----------|-----------|
-| R903 | 470Ω | | |
-| R904 | 470Ω | | |
-
-### Timing Components (IC920)
-
-| Component | Value | Measured | Pass/Fail |
-|-----------|-------|----------|-----------|
-| R920 | 2.2KΩ | | |
-| R921 | 10KΩ | | |
-| C920 | 0.15µF | Check for short | |
-
----
-
-## Phase 9: B+ Input Path (Detailed)
-
-**Test Method:** IN-CIRCUIT
-
-| Test | From | To | Expected | Actual | Pass/Fail |
-|------|------|-----|----------|--------|-----------|
-| Fuse F901 | Terminal 1 | Terminal 2 | <0.1Ω | | |
-| Fuse F902 | Terminal 1 | Terminal 2 | <0.1Ω | | |
-| L920 (choke) | Pin 1 | Pin 2 | <1Ω | | |
+| Symptom in Phase 5 | Look at |
+|--------------------|---------|
+| No 14.4V on IC920 pin 12 with REM on | Q921 (C should be ~0V), Q920, R923, R924 |
+| Pin 1 above pin 2 | Thermistors TH920–TH924, D922–D925, R932–R936, R946 |
+| Pin 16 above pin 15 | Q930, R943, R944 |
+| No Vref | IC920, or a short on the 5V bus |
 
 ---
 
@@ -332,43 +331,75 @@ Quick check for obvious shorts before applying power.
 
 ---
 
-## Power-Up Test Procedure (After Repairs)
+## Staged Power-Up (After Repairs)
 
 {{< hint danger >}}
-**Only proceed after all above tests pass**
+**Only proceed after Phases 0–5 pass.** Never limit the supply below the amplifier's normal idle current and then judge the result.
 {{< /hint >}}
 
-1. Reinstall FETs (Q903-Q906)
-2. Set bench supply to 14.4V, **100mA limit**
-3. Connect and observe:
-   - Current draw should be low (<50mA) initially
-   - LED should illuminate
-4. Slowly raise current limit while monitoring:
-   - Voltage should stay at 14.4V
-   - Current should remain reasonable (<500mA at idle)
-5. **If voltage drops or current spikes - STOP IMMEDIATELY**
-6. Check for heat on any components
+### Stage A: Optional Back-Feed of the Amplifier Side (FETs Still Out)
+
+This needs a dual (±) bench supply. It proves the output stages, regulators and preamp are healthy without running the converter.
+
+1. Leave the power terminals disconnected.
+2. Connect the dual supply to +23V (C806 positive), -23V (C807 negative) and GND.
+3. Set the current limit to 0.5A per rail. Raise both rails together from 0V to ±20V.
+
+| Check | Expected | Actual | Pass/Fail |
+|-------|----------|--------|-----------|
+| Current per rail at ±20V | Well under 0.5A, similar on both rails | | |
+| +14V / -14V rails | About ±14V | | |
+| DC at each speaker terminal | Near 0V (the mute and protection circuits are unpowered, so judge only gross faults) | | |
+| Anything heating | No | | |
+
+### Stage B: Fit the FETs
+
+- [ ] FETs are logic-level (4V drive) types, 60V or more
+- [ ] If the package has a metal tab, an insulator is fitted under each one
+- [ ] FETs clamped to the heatsink
+- [ ] B+ terminal to heatsink does not read near 0Ω
+- [ ] Each gate pad to GND still reads about 470Ω
+- [ ] Drain pads to GND: not shorted (reads the same as B+ to GND)
+
+### Stage C: Power-Up Through a Series Lamp
+
+**Setup:** 14.4V supply with the current limit at 3A or more (or a battery with a 5A fuse). A 12V 55W headlamp bulb in series with B+. No speakers, no signal. Meter on the amplifier's own B+ and GND terminals.
+
+| Step | Action | Expected | Stop if |
+|------|--------|----------|---------|
+| 1 | Apply B+ with REM open | No current, bulb dark, all gates 0V | Any measurable current |
+| 2 | Connect REM | Bulb may flash once, then stay dark or barely glow | Bulb stays bright |
+| 3 | Wait 3 seconds | Current settles between 0.5 and 1.2A | Current above 1.5A or still climbing |
+| 4 | Read terminal voltage | Above 11V | Below 11V |
+| 5 | Read rails | ±23V rail ≈ 1.6 × terminal voltage, both polarities equal | Rails missing or unequal |
+| 6 | Run 2 minutes | FETs and T901 barely warm; R915/R916 warm is normal | Any part too hot to touch |
+
+If it stops at step 2 or 3 with correct gate waveforms and good rectifiers, the remaining suspects are the transformer and whatever is loading the rails.
+
+### Stage D: Direct Power
+
+Remove the lamp. Set the supply to 14.4V with a 3A limit and repeat steps 1–6. Then continue with Post-Repair Verification.
 
 ---
 
 ## Post-Repair Verification
 
 {{< hint warning >}}
-**Only proceed after Power-Up Test passes** - These tests verify the amplifier is fully functional before connecting to real speakers.
+**Only proceed after the Staged Power-Up passes** - These tests verify the amplifier is fully functional before connecting to real speakers.
 {{< /hint >}}
 
 ### Phase 10: Power Supply Rail Verification
 
-**Setup:** Bench supply at 14.4V, 2A limit, no load connected
+**Setup:** Bench supply at 14.4V, 3A limit, no load connected. The rails are unregulated; at other input voltages expect about 1.6 × the terminal voltage on the ±23V rail.
 
-| Rail | Test Point | Expected | Actual | Pass/Fail |
-|------|------------|----------|--------|-----------|
-| +25V | C806 positive | +24 to +26V | | |
-| -25V | C807 negative | -24 to -26V | | |
-| +23V | C808 positive | +22 to +24V | | |
-| -23V | C809 negative | -22 to -24V | | |
-| +14V | Near IC501-518 | +13.5 to +14.5V | | |
-| -14V | Near IC501-518 | -13.5 to -14.5V | | |
+| Rail | Test Point | Expected at 14.4V | Actual | Pass/Fail |
+|------|------------|-------------------|--------|-----------|
+| +23V | C806 positive | +22 to +24V | | |
+| -23V | C807 negative | -22 to -24V | | |
+| +25V | C802 positive | +24 to +26V | | |
+| -25V | C803 negative | -24 to -26V | | |
+| +14V | Any op-amp pin 8 | +13.5 to +14.5V | | |
+| -14V | Any op-amp pin 4 | -13.5 to -14.5V | | |
 | Vref | IC920 pin 14 | +5.0V ±0.1V | | |
 
 **Idle Current Draw:**
@@ -382,7 +413,7 @@ Quick check for obvious shorts before applying power.
 ### Phase 11: Signal Path Verification (No Load)
 
 **Setup:**
-- Bench supply at 14.4V, 2A limit
+- Bench supply at 14.4V, 3A limit
 - Signal generator: 1kHz sine wave, 200mV RMS
 - Oscilloscope on outputs
 - No load connected
@@ -481,7 +512,8 @@ Quick check for obvious shorts before applying power.
 |-----------|----------|----------|--------|-----------|
 | Q903-Q906 (FETs) | On heatsink | Warm to hot, even heat | | |
 | Q161/Q261/Q361/Q461 | Output transistors | Warm | | |
-| Q901/Q902 | Gate drivers | Slightly warm | | |
+| Q901/Q902 | Gate turn-off transistors | Slightly warm | | |
+| R915/R916 | Snubber resistors | Warm, not discolored | | |
 | T901 | Transformer | Warm | | |
 | Heatsink | Main chassis | Hot but touchable (<60°C) | | |
 | Any component smoking? | Entire board | NO | | |
@@ -499,7 +531,7 @@ Quick check for obvious shorts before applying power.
 | DC Offset | Inject DC at input (carefully) | Output mutes | | |
 | Short circuit | Briefly short output (use fuse in line) | Output mutes, no damage | | |
 | Overvoltage | Raise supply to 16V briefly | Should continue operating | | |
-| Undervoltage | Lower supply to 10V | May mute or reduce output | | |
+| Undervoltage | Lower supply slowly from 10.5V | Converter shuts down cleanly at some lower voltage; restarts when raised | | |
 
 {{< hint warning >}}
 **Short Circuit Test:** Place a 1A fast-blow fuse in series with the short. This protects both the amp and your test setup.

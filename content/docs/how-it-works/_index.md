@@ -66,8 +66,8 @@ The amplifier converts automotive 12-14.4V DC to multiple regulated rails:
 
 | Rail | Voltage | Purpose |
 |------|---------|---------|
-| ±25V | ±25VDC | Power amplifier output stages |
-| ±23V | ±23VDC | Power amplifier driver stages |
+| ±23V | ±23VDC | Power amplifier output stages |
+| ±25V | ±25VDC | Power amplifier driver stages |
 | ±14V | ±14VDC | Preamp op-amps (IC501-IC518) |
 | +5V | +5VDC | Reference voltage (IC920 Vref) |
 

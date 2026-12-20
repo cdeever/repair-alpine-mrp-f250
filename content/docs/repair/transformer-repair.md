@@ -16,7 +16,9 @@ The DC/DC converter transformer (T901) is a custom Alpine part (25E39082S01) tha
 | Turns Ratio | 5:8:1 |
 | Core | Ferrite (likely EE or EI type) |
 | Primary | Center-tapped |
-| Secondary | Multiple windings for ±25V and ±23V |
+| Primary pins | 1 – 2 (centre tap, +B) – 3 |
+| Secondary | One tapped winding, pins 4 – 5 (centre tap, GND) – 6 – 7 |
+| Ratio meaning | 5 (primary half) : 8 (secondary half) : 1 (extension 6–7), inferred from the rail voltages |
 
 ## Diagnosing Transformer Failure
 
@@ -24,7 +26,7 @@ The DC/DC converter transformer (T901) is a custom Alpine part (25E39082S01) tha
 
 | Symptom | Likely Cause |
 |---------|--------------|
-| Very high primary current | Shorted turns |
+| Very high primary current with everything else proven good | Shorted turns |
 | No output on all rails | Open winding |
 | Buzzing/humming | Loose laminations or cracked core |
 | Burning smell from transformer | Insulation breakdown |
@@ -32,23 +34,28 @@ The DC/DC converter transformer (T901) is a custom Alpine part (25E39082S01) tha
 
 ### Testing Procedure
 
-**1. Resistance Measurements (power off, FETs removed)**
+**1. Continuity (power off, FETs removed)**
 
-| Winding | Expected | Failed |
-|---------|----------|--------|
-| Primary (half to center tap) | 0.1-0.3Ω | 0Ω (shorted) or OL (open) |
-| Primary (end to end) | 0.2-0.6Ω | 0Ω or OL |
-| Each secondary | 0.1-0.5Ω | 0Ω or OL |
+| Winding | Pins | Expected | Failed |
+|---------|------|----------|--------|
+| Primary half A | 1 – 2 | ~0Ω | OL (open) |
+| Primary half B | 2 – 3 | ~0Ω | OL (open) |
+| Secondary halves | 4 – 5, 5 – 6 | ~0Ω | OL (open) |
+| Extension | 6 – 7 | ~0Ω | OL (open) |
 
-**2. Isolation Test**
+{{< hint warning >}}
+A reading of 0.0Ω is normal for these windings. A DMM cannot show shorted turns.
+{{< /hint >}}
 
-Between any two electrically separate windings: Should be **OL (infinite)**
+**2. Primary to Secondary**
 
-If you measure any resistance between primary and secondary, the insulation has failed.
+In circuit this is not a valid test: the primary centre tap is on +B and the secondary centre tap is on GND, so the meter reads the B+ to GND resistance. With the transformer removed, primary to secondary should be **OL**.
 
-**3. Inductance Test (if you have an LCR meter)**
+**3. Shorted-Turn Tests**
 
-Primary inductance should be consistent between both halves. Significant imbalance indicates shorted turns.
+- **LCR meter:** the two primary halves should have equal inductance. A shorted turn anywhere lowers the inductance of every winding sharply.
+- **Signal generator and scope:** with the FETs removed, drive pins 1–2 with a small 40–50kHz sine and measure pins 5–6. Keep the secondary under about 0.2V peak so the rectifiers stay off. Expect 1.6 × the drive voltage; a shorted turn loads the generator and collapses the output.
+- **In use:** heavy current through the series lamp with gate drive, rectifiers, snubbers and rail loads all proven good.
 
 ---
 
@@ -76,17 +83,17 @@ If you can't count the original turns, you'll need to calculate:
 - Input voltage: 14.4V nominal
 - Output voltages: ±25V, ±23V
 - Turns ratio: 5:8:1 (from service manual)
-- Switching frequency: ~100-200kHz (typical for uPC494)
+- Switching frequency: ~46kHz per side (R927 12kΩ, C927 1000pF)
 
 **Estimating Turns:**
 
-For a push-pull converter at ~150kHz with a typical ferrite core:
+For a push-pull converter at ~46kHz with a typical ferrite core:
 
 | Winding | Estimated Turns | Wire Gauge (approx) |
 |---------|-----------------|---------------------|
 | Primary (each half) | 5-8 turns | 18-20 AWG (heavy current) |
-| Secondary ±25V | 8-12 turns | 20-22 AWG |
-| Secondary ±23V | 7-11 turns | 22-24 AWG |
+| Secondary, each half (±23V, pins 4–5 and 5–6) | 1.6 × primary half | 18-20 AWG (main power) |
+| Extension (pins 6–7, ±25V) | 0.2 × primary half | 24 AWG (low current) |
 
 {{< hint info >}}
 These are estimates. The actual values depend on the specific core size and material. Start with these as a baseline and adjust based on output voltage measurements.
@@ -103,7 +110,7 @@ These are estimates. The actual values depend on the specific core size and mate
 
 3. **Wind secondary windings**
    - Maintain proper phasing (dot convention)
-   - Each secondary needs a center tap for full-wave rectification
+   - The secondary is one winding with a centre tap (pin 5) and a short extension past pin 6 to pin 7
 
 4. **Final insulation layer**
 
@@ -131,9 +138,9 @@ Finding an exact replacement is unlikely, but you may find a similar transformer
 |-----------|-------------|
 | Topology | Push-pull (center-tapped primary) |
 | Input voltage | 12-14.4V DC |
-| Output voltage | ~±25V (can adjust with turns) |
+| Output voltage | ±23V main, with a tap about 12% higher for ±25V |
 | Power rating | ≥200W |
-| Frequency | Compatible with uPC494 (~100-200kHz) |
+| Frequency | ~46kHz per side |
 | Physical size | Must fit in chassis |
 
 ---
@@ -144,7 +151,7 @@ If you have access to ferrite cores and magnet wire, you can wind a replacement 
 
 ### Core Selection
 
-For a ~200W push-pull converter at 150kHz, consider:
+For a ~200W push-pull converter at ~46kHz, consider:
 
 | Core Type | Size | Notes |
 |-----------|------|-------|
@@ -190,7 +197,7 @@ If DIY isn't feasible, consider:
 - Physical dimensions of original transformer
 - Turns ratio (5:8:1)
 - Input/output voltage requirements
-- Switching frequency (~150kHz)
+- Switching frequency (~46kHz per side)
 - Power rating (~200W)
 - Photos of original (if possible)
 
@@ -201,7 +208,7 @@ If DIY isn't feasible, consider:
 Before installing the repaired/new transformer:
 
 1. **Measure all winding resistances** - Should be very low, balanced
-2. **Verify isolation** - OL between all separate windings
+2. **Verify isolation** - OL between primary and secondary (out of circuit only)
 3. **Check inductance balance** - Both primary halves should match
 4. **Bench test** - If possible, test with a function generator and scope before installing
 
@@ -209,9 +216,9 @@ Before installing the repaired/new transformer:
 
 1. Install transformer but leave FETs out
 2. Apply power with current limit at 100mA
-3. Verify IC920 is generating pulses
-4. Install FETs and slowly increase current limit
-5. Monitor output voltages - should see ±25V and ±23V rails
+3. Verify the gate pad waveforms (test plan Phase 5.4)
+4. Install FETs and follow the staged power-up in the test plan (series lamp, not a low current limit)
+5. Monitor output voltages - should see about ±23V and ±25V at 14.4V in
 6. Check for excessive heat
 
 {{< hint danger >}}

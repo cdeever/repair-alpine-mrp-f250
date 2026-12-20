@@ -9,7 +9,7 @@ Understanding the distinction between primary and secondary sides of the DC/DC c
 
 ## Overview
 
-The transformer (T901) divides the power supply into two electrically isolated sections:
+The transformer (T901) divides the power supply into a primary side (battery voltage, high current) and a secondary side (the amplifier's bipolar rails). Both sides share the same ground: the secondary centre tap (T901 pin 5) returns to GND through L801. The transformer changes voltage; it does not isolate the amplifier from battery ground.
 
 {{< graphviz >}}
 digraph power_flow {
@@ -17,37 +17,27 @@ digraph power_flow {
     node [shape=box, style="rounded,filled", fontname="Helvetica"]
     edge [fontname="Helvetica", fontsize=10]
 
-    // Primary side
-    battery [label="Battery\n12-14.4V", fillcolor="#e8f4e8"]
+    battery [label="Battery\n10.5-16V", fillcolor="#e8f4e8"]
     fuses [label="Fuses F901/F902\n15A×2", fillcolor="#fff2cc"]
     filter1 [label="Input Filter\nL920, C905/906", fillcolor="#fff2cc"]
     pwm [label="PWM Controller\nIC920 (uPC494)", fillcolor="#d9e8fb"]
-    drivers [label="Gate Drivers\nQ901/Q902", fillcolor="#d9e8fb"]
+    gate [label="Gate Network\nD901/D902, Q901/Q902\nR909-R912", fillcolor="#d9e8fb"]
     fets [label="Switching FETs\nQ903-Q906", fillcolor="#ffd9d9"]
 
-    // Isolation
-    xfmr [label="Transformer T901\n(Isolation Barrier)\nMultiple Secondary Windings", shape=box3d, fillcolor="#e8e8e8"]
+    xfmr [label="Transformer T901\nPrimary 1-2-3, Secondary 4-5-6-7", shape=box3d, fillcolor="#e8e8e8"]
 
-    // Secondary side - combined view
-    rectifiers [label="Rectifiers\nD802/D803 → ±25V\nD801/D808 → ±23V", fillcolor="#fff2cc"]
-    filters [label="Filter Capacitors\nC806/C807 (±25V)\nC808/C809 (±23V)", fillcolor="#fff2cc"]
-    rails [label="Output Rails\n±25V → Output Transistors\n±23V → Driver Transistors", fillcolor="#d9fbd9"]
+    rectifiers [label="Rectifiers\nD802/D803 → ±23V POWER\nD801/D808 → ±25V DRIVER", fillcolor="#fff2cc"]
+    filters [label="Filter Capacitors\nC806-C809 (±23V)\nC821/C822, C802/C803 (±25V)", fillcolor="#fff2cc"]
+    rails [label="Output Rails\n±23V → Output Transistors\n±25V → Driver Stages", fillcolor="#d9fbd9"]
     reg [label="Linear Regulators\nQ801/Q802", fillcolor="#d9e8fb"]
     rail14 [label="±14V Rails\nPreamp Op-Amps", fillcolor="#d9fbd9"]
 
-    // Labels for sides
-    primary_label [label="PRIMARY SIDE\n(Battery Ground Reference)", shape=none, fillcolor="white"]
-    secondary_label [label="SECONDARY SIDE\n(Amplifier Ground Reference)", shape=none, fillcolor="white"]
-
-    // Flow
-    battery -> fuses -> filter1 -> fets
-    pwm -> drivers -> fets [style=dashed, label="control"]
-    fets -> xfmr -> rectifiers -> filters -> rails
+    battery -> fuses -> filter1
+    filter1 -> xfmr [label="+B to centre tap"]
+    pwm -> gate -> fets [style=dashed, label="control"]
+    fets -> xfmr [label="pull ends to GND"]
+    xfmr -> rectifiers -> filters -> rails
     rails -> reg -> rail14
-
-    // Position labels
-    {rank=same; battery; primary_label}
-    {rank=same; rails; secondary_label}
 }
 {{< /graphviz >}}
 
@@ -64,58 +54,52 @@ digraph primary_detail {
     edge [fontname="Helvetica", fontsize=9]
 
     bat [label="+B\n14.4V", fillcolor="#e8f4e8"]
-    f1 [label="F901\n15A", fillcolor="#fff2cc"]
-    f2 [label="F902\n15A", fillcolor="#fff2cc"]
+    fuse [label="F901 / F902\n15A each", fillcolor="#fff2cc"]
     l920 [label="L920\nChoke", fillcolor="#fff2cc"]
-    c905 [label="C905\n2200µF", fillcolor="#fff2cc"]
-    c906 [label="C906\n2200µF", fillcolor="#fff2cc"]
+    caps [label="C905 / C906\n2200µF each", fillcolor="#fff2cc"]
+    ct [label="T901 pin 2\n(centre tap)", shape=box3d, fillcolor="#e8e8e8"]
 
-    ic920 [label="IC920\nuPC494\nPWM", fillcolor="#d9e8fb"]
-    q901 [label="Q901\n2SB1132", fillcolor="#d9e8fb"]
-    q902 [label="Q902\n2SB1132", fillcolor="#d9e8fb"]
+    ic920 [label="IC920\nuPC494", fillcolor="#d9e8fb"]
+    netA [label="Side A gate network\nR905, D901, Q901\nR909, R911", fillcolor="#d9e8fb"]
+    netB [label="Side B gate network\nR906, D902, Q902\nR910, R912", fillcolor="#d9e8fb"]
 
-    q903 [label="Q903", fillcolor="#ffd9d9"]
-    q904 [label="Q904", fillcolor="#ffd9d9"]
-    q905 [label="Q905", fillcolor="#ffd9d9"]
-    q906 [label="Q906", fillcolor="#ffd9d9"]
+    fa [label="Q903 + Q905", fillcolor="#ffd9d9"]
+    fb [label="Q904 + Q906", fillcolor="#ffd9d9"]
 
-    t901 [label="T901\nPrimary", shape=box3d, fillcolor="#e8e8e8"]
+    p1 [label="T901 pin 1", shape=box3d, fillcolor="#e8e8e8"]
+    p3 [label="T901 pin 3", shape=box3d, fillcolor="#e8e8e8"]
+    gnd [label="GND", fillcolor="#e8e8e8"]
 
-    bat -> f1 -> l920
-    bat -> f2 -> l920
-    l920 -> c905
-    l920 -> c906
+    bat -> fuse -> l920 -> caps -> ct
 
-    ic920 -> q901 [label="PWM A"]
-    ic920 -> q902 [label="PWM B"]
-    q901 -> q903 [label="gate"]
-    q901 -> q904 [label="gate"]
-    q902 -> q905 [label="gate"]
-    q902 -> q906 [label="gate"]
+    ic920 -> netA [label="pin 9 or 10"]
+    ic920 -> netB [label="pin 10 or 9"]
+    netA -> fa [label="gates"]
+    netB -> fb [label="gates"]
 
-    c905 -> q903 -> t901
-    c905 -> q904 -> t901
-    c906 -> q905 -> t901
-    c906 -> q906 -> t901
+    p1 -> fa [label="drains"]
+    p3 -> fb [label="drains"]
+    fa -> gnd [label="sources"]
+    fb -> gnd [label="sources"]
 }
 {{< /graphviz >}}
 
 ### What Happens on the Primary Side
 
-1. **Battery power enters** through fuses F901/F902 (protection)
-2. **Input filter** (L920, C905/C906) smooths the DC and reduces noise
-3. **IC920 generates PWM** at ~150kHz with dead-time control
-4. **Q901/Q902 amplify** the PWM signals to drive FET gates
-5. **Q903-Q906 switch** alternately, converting DC to high-frequency AC
-6. **AC current flows** through the transformer primary winding
+1. **Battery power enters** through fuses F901/F902
+2. **Input filter** (L920, C905/C906) feeds +B to the transformer centre tap (pin 2)
+3. **IC920 generates two alternating drive signals** on its emitter outputs (pins 9 and 10), about 46 kHz each, with a short dead time
+4. **The gate network** passes each signal to one pair of FET gates; Q901/Q902 pull the gates down quickly at turn-off
+5. **Each FET pair in turn** pulls one end of the primary to ground, so current alternates between the two primary halves
+6. **The undriven end swings to about twice the supply** (about 29 V at 14.4 V)
 
 ### Primary Side Characteristics
 
 | Parameter | Value |
 |-----------|-------|
-| Input Voltage | 12-14.4V DC |
-| Maximum Current | ~18A at full power |
-| Switching Frequency | ~100-200kHz |
+| Input Voltage | 10.5-16V DC (14.4V nominal) |
+| Current | 0.5-1.2A no signal, 18 ±5A at 40W × 4 |
+| Switching Frequency | ~46kHz per side (~92kHz oscillator) |
 | FET Voltage (Vds) | 60V rating |
 
 ---
@@ -132,45 +116,44 @@ digraph secondary_detail {
     node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11]
     edge [fontname="Helvetica", fontsize=9]
 
-    t901 [label="T901\nSecondary", shape=box3d, fillcolor="#e8e8e8"]
+    main [label="T901 pins 4 and 6\n(secondary ends)", shape=box3d, fillcolor="#e8e8e8"]
+    ext [label="T901 pin 7\n(extension)", shape=box3d, fillcolor="#e8e8e8"]
+    ct [label="T901 pin 5\n(centre tap)", shape=box3d, fillcolor="#e8e8e8"]
+    gnd [label="GND", fillcolor="#e8e8e8"]
+    l801 [label="L801\nFerrite", fillcolor="#fff2cc"]
 
     d802 [label="D802\nFCH10A15", fillcolor="#fff2cc"]
     d803 [label="D803\nFRH10A15", fillcolor="#fff2cc"]
     d801 [label="D801\n11EFS2", fillcolor="#fff2cc"]
     d808 [label="D808\n11EFS2", fillcolor="#fff2cc"]
 
-    c806 [label="C806\n1000µF", fillcolor="#fff2cc"]
-    c807 [label="C807\n1000µF", fillcolor="#fff2cc"]
-    c808 [label="C808\n220µF", fillcolor="#fff2cc"]
-    c809 [label="C809\n220µF", fillcolor="#fff2cc"]
-
-    p25 [label="+25V", fillcolor="#d9fbd9"]
-    n25 [label="-25V", fillcolor="#d9fbd9"]
-    p23 [label="+23V", fillcolor="#d9fbd9"]
-    n23 [label="-23V", fillcolor="#d9fbd9"]
+    p23 [label="+23V POWER\nC806, C808", fillcolor="#d9fbd9"]
+    n23 [label="-23V POWER\nC807, C809", fillcolor="#d9fbd9"]
+    p25 [label="+25V DRIVER\nC821, R809, C802", fillcolor="#d9fbd9"]
+    n25 [label="-25V DRIVER\nC822, R810, C803", fillcolor="#d9fbd9"]
 
     q801 [label="Q801\n2SC3421", fillcolor="#d9e8fb"]
     q802 [label="Q802\n2SA1358", fillcolor="#d9e8fb"]
-
     p14 [label="+14V", fillcolor="#d9fbd9"]
     n14 [label="-14V", fillcolor="#d9fbd9"]
 
     out [label="Output\nTransistors\nQ161-Q462", fillcolor="#ffd9d9"]
-    drv [label="Driver\nTransistors\nQ159-Q460", fillcolor="#ffd9d9"]
+    drv [label="Driver / 1st amp\nstages", fillcolor="#ffd9d9"]
     pre [label="Preamp\nOp-Amps\nIC501-518", fillcolor="#d9e8fb"]
 
-    t901 -> d802 -> c806 -> p25
-    t901 -> d803 -> c807 -> n25
-    t901 -> d801 -> c808 -> p23
-    t901 -> d808 -> c809 -> n23
+    ct -> l801 -> gnd
+    main -> d802 -> p23
+    main -> d803 -> n23
+    ext -> d801 -> p25
+    ext -> d808 -> n25
 
     p23 -> q801 -> p14
     n23 -> q802 -> n14
 
-    p25 -> out
-    n25 -> out
-    p23 -> drv
-    n23 -> drv
+    p23 -> out
+    n23 -> out
+    p25 -> drv
+    n25 -> drv
     p14 -> pre
     n14 -> pre
 }
@@ -178,58 +161,31 @@ digraph secondary_detail {
 
 ### What Happens on the Secondary Side
 
-1. **Transformer induces AC** in secondary windings (magnetically coupled)
-2. **Voltage is stepped up** by the turns ratio (~1.6× from 5:8)
-3. **Rectifier diodes** convert AC back to pulsing DC
-4. **Filter capacitors** smooth to clean DC
-5. **Linear regulators** create stable ±14V for preamp
+1. **The secondary voltage** is the primary voltage times the turns ratio (8/5 = 1.6 for the main winding)
+2. **D802/D803** full-wave rectify the main winding into the ±23V POWER rails
+3. **D801/D808** half-wave rectify the slightly higher voltage at pin 7 into the ±25V DRIVER rails
+4. **Filter capacitors** smooth each rail
+5. **Q801/Q802** drop ±23V to ±14V for the preamp
 
 ### Secondary Side Characteristics
 
-| Rail | Voltage | Current | Powers |
-|------|---------|---------|--------|
-| ±25V | ±25V DC | High | Output transistors |
-| ±23V | ±23V DC | Medium | Driver transistors |
-| ±14V | ±14V DC | Low | Preamp op-amps |
+| Rail | Voltage at 14.4V in | Current | Powers |
+|------|---------------------|---------|--------|
+| ±23V POWER | ±23V | High | Output transistors, ±14V regulators |
+| ±25V DRIVER | ±25V | Low | Driver and first-amp stages |
+| ±14V | ±14V | Low | Preamp op-amps |
+
+The converter is unregulated, so the ±23V and ±25V rails scale with the input voltage (about ±19V and ±21V at 12 V in).
 
 ---
 
-## The Isolation Barrier
+## Shared Ground
 
-The transformer provides **galvanic isolation** - there is no direct electrical connection between primary and secondary.
+The primary centre tap sits on +B and the secondary centre tap sits on GND. Consequences for testing:
 
-{{< graphviz >}}
-digraph isolation {
-    rankdir=LR
-    node [shape=box, style="rounded,filled", fontname="Helvetica"]
-
-    subgraph cluster_pri {
-        label="PRIMARY"
-        style=filled
-        color="#e8f0ff"
-        pri_circuit [label="Battery\nGround\nReference", fillcolor="#d9e8fb"]
-    }
-
-    magnetic [label="Magnetic\nField\nOnly", shape=ellipse, fillcolor="#fff2cc"]
-
-    subgraph cluster_sec {
-        label="SECONDARY"
-        style=filled
-        color="#ffe8e8"
-        sec_circuit [label="Amplifier\nGround\nReference", fillcolor="#ffd9d9"]
-    }
-
-    pri_circuit -> magnetic [label="Energy\nTransfer", style=dashed]
-    magnetic -> sec_circuit [label="No Direct\nConnection", style=dashed]
-}
-{{< /graphviz >}}
-
-### Benefits of Isolation
-
-1. **Voltage transformation** - Step up 14V to ±25V efficiently
-2. **Ground isolation** - Secondary can have independent ground reference
-3. **Noise rejection** - Switching noise partially blocked
-4. **Safety** - Fault on one side doesn't directly affect the other
+- In circuit, a resistance reading between a primary pin and a secondary pin is just the +B to GND reading. It will never be open circuit.
+- A fault on one side is not contained by the transformer.
+- Scope and bench supply grounds can be shared between both sides.
 
 ---
 
@@ -258,8 +214,8 @@ digraph fault_reflection {
 | If Fault Is On... | You'll See... | But the Cause Is... |
 |-------------------|---------------|---------------------|
 | Secondary | FETs overheating | Shorted diode/transistor downstream |
-| Secondary | Fuses blowing | Short on ±25V or ±23V rail |
-| Primary | Same symptoms | Bad FETs or gate drivers |
+| Secondary | Fuses blowing | Short on ±23V or ±25V rail |
+| Primary | Same symptoms | Bad FETs or gate network |
 
 **This is why you can't just replace FETs** - if a secondary fault caused the original failure, it will kill the new FETs too.
 
@@ -276,68 +232,45 @@ digraph diagnosis {
     start [label="Symptom:\nFETs Failed", fillcolor="#d9e8fb"]
     remove [label="Remove FETs\nQ903-Q906", fillcolor="#fff2cc"]
 
-    check_sec [label="Check Secondary\nDiodes & Rails", fillcolor="#fff2cc"]
+    check_sec [label="Check rectifiers,\nsnubbers and rail loads", fillcolor="#fff2cc"]
     sec_ok [label="Secondary OK?", shape=diamond, fillcolor="#e8e8e8"]
 
-    check_gate [label="Check Gate Drivers\nQ901/Q902", fillcolor="#fff2cc"]
-    gate_ok [label="Gate Drivers OK?", shape=diamond, fillcolor="#e8e8e8"]
-
-    check_pwm [label="Check PWM\nIC920", fillcolor="#fff2cc"]
+    check_gate [label="Scope gate pads\n(FETs removed)", fillcolor="#fff2cc"]
+    gate_ok [label="~12V square waves,\nfast falling edges?", shape=diamond, fillcolor="#e8e8e8"]
 
     fix_sec [label="Fix Secondary\nFault First", fillcolor="#ff9999"]
-    fix_gate [label="Replace Gate\nDrivers", fillcolor="#ff9999"]
-    fix_pwm [label="Replace IC920", fillcolor="#ff9999"]
+    fix_gate [label="Trace back:\nR909-R912, Q901/Q902,\nD901/D902, R905/R906, IC920", fillcolor="#ff9999"]
 
-    install [label="Install New FETs\nTest with Current Limit", fillcolor="#d9fbd9"]
+    install [label="Install FETs on heatsink\nStaged power-up", fillcolor="#d9fbd9"]
 
     start -> remove -> check_sec -> sec_ok
     sec_ok -> check_gate [label="YES"]
     sec_ok -> fix_sec [label="NO"]
+    fix_sec -> check_gate
 
     check_gate -> gate_ok
-    gate_ok -> check_pwm [label="YES"]
+    gate_ok -> install [label="YES"]
     gate_ok -> fix_gate [label="NO"]
-
-    fix_sec -> install
-    fix_gate -> install
-    check_pwm -> install [label="OK"]
-    check_pwm -> fix_pwm [label="BAD"]
-    fix_pwm -> install
+    fix_gate -> check_gate
 }
 {{< /graphviz >}}
 
 ---
 
-## Your Symptom Analysis
+## Symptom Analysis for This Unit
 
-Your observation: **Voltage clamped at 8V, current rising to 1.2A**
+Observation: **bench supply set to 12 V fell to 8 V at about 1.2 A, then something smoked.**
 
-{{< graphviz >}}
-digraph your_symptom {
-    rankdir=LR
-    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11]
+This observation does not identify a fault on its own:
 
-    symptom [label="8V Clamp\n1.2A Rising", fillcolor="#ffcc99"]
+- The manual gives the no-signal current as **0.5–1.2 A at 14.4 V**, and start-up inrush is higher. A supply limited at or below that current will sag even with a healthy amplifier.
+- The rated operating range is **10.5–16 V**. At 8 V the gate drive is only about 6 V and the unit is outside its design conditions.
+- About 10 W was available, which is enough to burn a small part or a FET that is not on the heatsink, but not enough to say which.
 
-    not_short [label="NOT a dead short\n(would be ~0V)", fillcolor="#d9fbd9"]
-    partial [label="Something conducting\nheavily but not fully", fillcolor="#fff2cc"]
+**What to establish instead:**
+1. Which part smoked (look closely at R915/R916, R909–R912, R905/R906, and the FETs themselves)
+2. Whether the replacement FETs have insulated tabs, and whether they were clamped to the heatsink
+3. Whether the gate waveforms are correct with the FETs removed
+4. Whether the amplifier idles within 0.5–1.2 A when given 14.4 V and enough current
 
-    cause1 [label="FETs in Linear Mode\n(Gate Driver Problem)\nPRIMARY SIDE", fillcolor="#ffd9d9"]
-    cause2 [label="Partial Secondary Short\nReflecting Back\nSECONDARY SIDE", fillcolor="#ffd9d9"]
-    cause3 [label="Transformer Issue\nBOTH SIDES", fillcolor="#ffd9d9"]
-
-    symptom -> not_short
-    symptom -> partial
-    partial -> cause1
-    partial -> cause2
-    partial -> cause3
-}
-{{< /graphviz >}}
-
-**Most likely cause:** Q901/Q902 gate drivers not providing enough drive, causing FETs to operate in linear region (high resistance, high power dissipation).
-
-**Test priority:**
-1. Q901/Q902 (primary side gate drivers)
-2. D801-D803, D808 (secondary side rectifiers)
-3. Secondary rail resistance to ground
-4. Transformer winding resistance
+The [Test Plan]({{< relref "/docs/diagnostics/test-plan" >}}) covers these in order.

@@ -13,13 +13,13 @@ This section covers common failure modes and step-by-step repair procedures for 
 1. **Find the Root Cause** - Don't just replace failed components; understand why they failed
 2. **Check Related Components** - Failures often cascade; check upstream and downstream
 3. **Use Correct Parts** - Substitutes must match critical specifications
-4. **Test Before Reassembly** - Verify repairs with current-limited power supply
+4. **Test Before Reassembly** - Verify repairs with the staged power-up in the test plan (series lamp, supply limit above idle current)
 5. **Document Everything** - Record what was replaced and why
 
 ## Common Failure Categories
 
 ### [DC/DC Converter Failures]({{< relref "/docs/repair/dcdc-failures" >}})
-FET failures, gate driver issues, and rectifier problems.
+FET failures, gate network and snubber faults, and rectifier problems.
 
 ### [Transformer Repair]({{< relref "/docs/repair/transformer-repair" >}})
 Options for repairing or rewinding the unobtainable T901 transformer.

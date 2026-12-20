@@ -45,11 +45,13 @@ This guide was developed while diagnosing a specific failure:
 - No visible damage on PCB
 - Output transistors tested OK
 - IC920 (PWM controller) verified producing correct pulses
-- Supply voltage dropped from 12V to 8V and clamped there before smoking at ~1.2A
+- Bench supply set to 12V fell to 8V at ~1.2A, then smoke
 
 **Diagnosis in Progress:**
-- Root cause is downstream of the FETs
-- Likely candidates: gate driver transistors (Q901/Q902), secondary rectifiers, or transformer
+- The 8V / 1.2A reading is not conclusive: the manual's normal idle current is 0.5–1.2A, so a supply limited near 1A sags on a healthy unit
+- First checks: the gate network (R909–R912, D901/D902, Q901/Q902) and snubbers, gate waveforms with the FETs removed, and whether the replacement FETs are logic-level, insulated and on the heatsink
+- Then: secondary rectifiers, rail loads, and last the transformer
+- See the [Test Plan]({{< relref "/docs/diagnostics/test-plan" >}})
 
 ---
 
