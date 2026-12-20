@@ -12,57 +12,99 @@ This section explains the circuit architecture of the Alpine MRP-F250 amplifier 
 
 {{< graphviz >}}
 digraph MRP_F250 {
-    rankdir=TB
-    splines=ortho
-    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11]
-    edge [fontname="Helvetica", fontsize=9]
+    rankdir=LR
+    bgcolor="transparent"
+    newrank=true
+    nodesep=0.55
+    ranksep=0.6
+    fontname="Helvetica"
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#5f6b7a", penwidth=1.2, margin="0.14,0.08"]
+    edge [fontname="Helvetica", fontsize=9, color="#5f6b7a", fontcolor="#5f6b7a", arrowsize=0.7]
 
-    // Main signal path (top row)
-    input [label="INPUT\nSTAGE", fillcolor="#e3f2fd"]
-    preamp [label="PREAMP\nSTAGE", fillcolor="#e3f2fd"]
-    poweramp [label="POWER\nAMP", fillcolor="#fff3e0"]
-    output [label="OUTPUT\nSTAGE", fillcolor="#fff3e0"]
-    speakers [label="Speakers", shape=ellipse, fillcolor="#c8e6c9"]
+    // ---------- Signal path (top band) ----------
+    subgraph cluster_signal {
+        label="SIGNAL PATH  (one of four channels)"
+        labeljust=l
+        fontsize=10
+        fontcolor="#2f6fb3"
+        style="rounded,dashed"
+        color="#2f6fb3"
 
-    // Protection
-    protection [label="PROTECTION\nCIRCUITS", fillcolor="#ffcdd2"]
+        inputs  [label="Inputs\nRCA / speaker level", fillcolor="#e3f2fd"]
+        preamp  [label="Preamp\ngain · bass EQ · filters\nIC501–IC518", fillcolor="#e3f2fd"]
+        mute    [label="Mute\nQ152–Q452", fillcolor="#ffe0b2"]
+        drivers [label="Voltage amp\nand drivers", fillcolor="#fff3e0"]
+        outputs [label="Output transistors\nQ161/Q162 … Q461/Q462", fillcolor="#fff3e0"]
+        spk     [label="Speaker\nterminals", fillcolor="#c8e6c9"]
 
-    // Power supply
-    battery [label="+12V Battery", shape=ellipse, fillcolor="#fff9c4"]
-    powersupply [label="POWER SUPPLY (DC/DC)\n+B → DC/DC Conv → ±25V, ±23V, ±14V", fillcolor="#e1bee7"]
+        inputs -> preamp -> mute -> drivers -> outputs -> spk [color="#2f6fb3", penwidth=2.2, weight=10]
+    }
 
-    // Signal flow (horizontal)
-    { rank=same; input; preamp; poweramp; output; speakers }
-    input -> preamp -> poweramp -> output -> speakers
+    // ---------- Protection (middle band) ----------
+    subgraph cluster_prot {
+        label="PROTECTION"
+        labeljust=l
+        fontsize=10
+        fontcolor="#c0392b"
+        style="rounded,dashed"
+        color="#c0392b"
 
-    // Protection row
-    { rank=same; protection }
-    output -> protection [style=dashed, label="monitor"]
+        mutedrv [label="Mute driver\nQ923–Q925", fillcolor="#ffcdd2"]
+        detect  [label="Detectors\nthermal · +B over/under voltage\nDC offset · output overcurrent", fillcolor="#ffcdd2"]
+        mutedrv -> detect [dir=back, style=dashed, color="#c0392b"]
+    }
 
-    // Power supply row
-    { rank=same; battery; powersupply }
-    battery -> powersupply
-    protection -> powersupply [style=dashed, label="control"]
+    // ---------- Power (bottom band) ----------
+    subgraph cluster_power {
+        label="POWER SUPPLY"
+        labeljust=l
+        fontsize=10
+        fontcolor="#8e44ad"
+        style="rounded,dashed"
+        color="#8e44ad"
 
-    // Power distribution (vertical)
-    powersupply -> input [style=dotted]
-    powersupply -> preamp [style=dotted]
-    powersupply -> poweramp [style=dotted]
-    powersupply -> output [style=dotted]
+        reg     [label="±14V regulators\nQ801/Q802", fillcolor="#e1bee7"]
+        dcdc    [label="DC/DC converter\nIC920 · Q903–Q906 · T901", fillcolor="#e1bee7"]
+        battery [label="+B battery\n10.5–16V", fillcolor="#fff9c4"]
+        remote  [label="REM\nturn-on", fillcolor="#fff9c4"]
+
+        reg  -> dcdc    [dir=back, color="#8e44ad", penwidth=2.2, label="±23V", fontcolor="#8e44ad"]
+        dcdc -> battery [dir=back, color="#8e44ad", penwidth=2.2, label="fuses, L920", fontcolor="#8e44ad"]
+        dcdc -> remote  [dir=back, style=dashed, label="enable"]
+    }
+
+    // Column alignment
+    { rank=same; preamp; reg }
+    { rank=same; mute; mutedrv }
+    { rank=same; outputs; detect; dcdc }
+    { rank=same; spk; battery; remote }
+
+    // Rails up to the signal path
+    reg  -> preamp  [color="#8e44ad", fontcolor="#8e44ad", penwidth=1.6, taillabel="±14V", labeldistance=3.2, labelangle=-22, constraint=false]
+    dcdc -> drivers [color="#8e44ad", fontcolor="#8e44ad", penwidth=1.6, headlabel="±25V", labeldistance=3.4, labelangle=28, constraint=false]
+    dcdc -> outputs [color="#8e44ad", fontcolor="#8e44ad", penwidth=1.6, taillabel="±23V", labeldistance=3.2, labelangle=-22, constraint=false]
+
+    // Protection links
+    outputs -> detect  [style=dashed, color="#c0392b", fontcolor="#c0392b", taillabel="monitor", labeldistance=3.6, labelangle=30, constraint=false]
+    detect  -> dcdc    [style=dashed, color="#c0392b", fontcolor="#c0392b", headlabel="shut down", labeldistance=4.2, labelangle=-30, constraint=false]
+    mutedrv -> mute    [style=dashed, color="#c0392b", fontcolor="#c0392b", taillabel="mute", labeldistance=3.2, labelangle=-25, constraint=false]
 }
 {{< /graphviz >}}
 
+The signal path runs left to right across the middle. The power supply below feeds it, and the protection circuits above watch the outputs and can either mute the audio or shut the converter down.
+
 ## Signal Flow
 
-1. **Input Stage** - Accepts RCA (line-level) or speaker-level inputs via isolation amplifiers
-2. **Preamp Stage** - Provides gain control, bass EQ, and variable crossover filters
-3. **Power Amplifier** - Class AB amplifier stages (one per channel)
-4. **Output Stage** - Final power transistors driving speakers
-5. **Protection Circuits** - Monitor for thermal, DC offset, overcurrent, and overvoltage faults
+1. **Inputs** - RCA (line-level) or speaker-level inputs via isolation amplifiers
+2. **Preamp** - Gain control, bass EQ, and variable crossover filters
+3. **Mute** - Shunts the signal when the mute driver is active (turn-on delay or fault)
+4. **Voltage amp and drivers** - Voltage gain and drive current, powered from ±25V
+5. **Output transistors** - Complementary pair per channel driving the speaker, powered from ±23V
+6. **Protection** - Detectors for thermal, +B over/under voltage, DC offset and output overcurrent
 
 ## Power Supply Architecture
 
-The amplifier converts automotive 12-14.4V DC to multiple regulated rails:
+The DC/DC converter turns the 10.5–16V battery supply into bipolar rails. The ±23V and ±25V rails are unregulated and follow the battery voltage (values below are at 14.4V); only the ±14V rails are regulated:
 
 | Rail | Voltage | Purpose |
 |------|---------|---------|
