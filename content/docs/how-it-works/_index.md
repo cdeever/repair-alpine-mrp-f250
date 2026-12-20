@@ -10,31 +10,31 @@ This section explains the circuit architecture of the Alpine MRP-F250 amplifier 
 
 ## High-Level Architecture
 
-{{< graphviz >}}
+{{< graphviz class="fit" >}}
 digraph MRP_F250 {
     rankdir=LR
     bgcolor="transparent"
     newrank=true
-    nodesep=0.55
-    ranksep=0.6
+    nodesep=0.4
+    ranksep=0.3
     fontname="Helvetica"
-    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#5f6b7a", penwidth=1.2, margin="0.14,0.08"]
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#5f6b7a", penwidth=1.2, margin="0.1,0.07"]
     edge [fontname="Helvetica", fontsize=9, color="#5f6b7a", fontcolor="#5f6b7a", arrowsize=0.7]
 
     // ---------- Signal path (top band) ----------
     subgraph cluster_signal {
-        label="SIGNAL PATH  (one of four channels)"
+        label="SIGNAL PATH (one of four channels)"
         labeljust=l
         fontsize=10
         fontcolor="#2f6fb3"
         style="rounded,dashed"
         color="#2f6fb3"
 
-        inputs  [label="Inputs\nRCA / speaker level", fillcolor="#e3f2fd"]
-        preamp  [label="Preamp\ngain · bass EQ · filters\nIC501–IC518", fillcolor="#e3f2fd"]
+        inputs  [label="Inputs\nRCA or\nspeaker level", fillcolor="#e3f2fd"]
+        preamp  [label="Preamp\ngain · bass EQ\nfilters\nIC501–IC518", fillcolor="#e3f2fd"]
         mute    [label="Mute\nQ152–Q452", fillcolor="#ffe0b2"]
         drivers [label="Voltage amp\nand drivers", fillcolor="#fff3e0"]
-        outputs [label="Output transistors\nQ161/Q162 … Q461/Q462", fillcolor="#fff3e0"]
+        outputs [label="Output\ntransistors\nQ161/Q162 …", fillcolor="#fff3e0"]
         spk     [label="Speaker\nterminals", fillcolor="#c8e6c9"]
 
         inputs -> preamp -> mute -> drivers -> outputs -> spk [color="#2f6fb3", penwidth=2.2, weight=10]
@@ -50,7 +50,7 @@ digraph MRP_F250 {
         color="#c0392b"
 
         mutedrv [label="Mute driver\nQ923–Q925", fillcolor="#ffcdd2"]
-        detect  [label="Detectors\nthermal · +B over/under voltage\nDC offset · output overcurrent", fillcolor="#ffcdd2"]
+        detect  [label="Detectors\nthermal · +B voltage\nDC offset · overcurrent", fillcolor="#ffcdd2"]
         mutedrv -> detect [dir=back, style=dashed, color="#c0392b"]
     }
 
@@ -63,8 +63,8 @@ digraph MRP_F250 {
         style="rounded,dashed"
         color="#8e44ad"
 
-        reg     [label="±14V regulators\nQ801/Q802", fillcolor="#e1bee7"]
-        dcdc    [label="DC/DC converter\nIC920 · Q903–Q906 · T901", fillcolor="#e1bee7"]
+        reg     [label="±14V\nregulators\nQ801/Q802", fillcolor="#e1bee7"]
+        dcdc    [label="DC/DC converter\nIC920 · Q903–Q906\nT901", fillcolor="#e1bee7"]
         battery [label="+B battery\n10.5–16V", fillcolor="#fff9c4"]
         remote  [label="REM\nturn-on", fillcolor="#fff9c4"]
 
@@ -81,7 +81,7 @@ digraph MRP_F250 {
 
     // Rails up to the signal path
     reg  -> preamp  [color="#8e44ad", fontcolor="#8e44ad", penwidth=1.6, taillabel="±14V", labeldistance=3.2, labelangle=-22, constraint=false]
-    dcdc -> drivers [color="#8e44ad", fontcolor="#8e44ad", penwidth=1.6, headlabel="±25V", labeldistance=3.4, labelangle=28, constraint=false]
+    dcdc -> drivers [color="#8e44ad", fontcolor="#8e44ad", penwidth=1.6, headlabel="±25V", labeldistance=3.6, labelangle=-32, constraint=false]
     dcdc -> outputs [color="#8e44ad", fontcolor="#8e44ad", penwidth=1.6, taillabel="±23V", labeldistance=3.2, labelangle=-22, constraint=false]
 
     // Protection links

@@ -1,5 +1,12 @@
 {{ if not (.Page.Scratch.Get "graphviz") }}
 <script src="https://unpkg.com/@viz-js/viz@3.4.0/lib/viz-standalone.js"></script>
+<style>
+  /* Never wider than the content column; keep the aspect ratio */
+  .graphviz-diagram { text-align: center; }
+  .graphviz-diagram svg { max-width: 100%; height: auto; }
+  /* class="fit": scale with the column, larger or smaller */
+  .graphviz-diagram.fit svg { width: 100%; }
+</style>
 {{ .Page.Scratch.Set "graphviz" true }}
 {{ end }}
 
