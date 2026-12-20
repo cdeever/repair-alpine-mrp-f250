@@ -17,7 +17,10 @@ The ratings are judgement based on the schematic and the symptoms, not measureme
 | 2 | Two of the four original switching FETs were found shorted: the two next to the power terminal, **Q903 and Q905 (side A)** | Certain |
 | 3 | All four FETs replaced; smoked again (second event) | Certain |
 | 3a | The replacement FETs did **not** short in the second event | Certain (short test) |
-| 4 | During the second event the bench supply, set to 12V, fell to 8V at about 1.2A | Certain |
+| 4 | Throughout the second event the bench supply, set to 12V, was in current limit at about 8V. The limit was raised step by step, up to about 1.2A, trying to reach 12V. It never did | Certain |
+| 4a | Second event, first power-up: a few minutes at about 8V while the limit was raised and parts were checked for heat. Nothing got hot. Powered down | Certain |
+| 4c | Whether the power LED was lit during the second event | Not remembered. Note it during the next power-up |
+| 4b | Second event, second power-up: a **pop** and smoke 10–20 seconds after switching back on | Certain |
 | 5 | No visible damage on the PCB | As inspected so far |
 | 6 | IC920 produces pulses | Reported; test point not recorded |
 | 7 | Output transistors show no shorts in circuit | Short test only. **Not tested out of circuit, not tested under voltage** |
@@ -30,7 +33,8 @@ The ratings are judgement based on the schematic and the symptoms, not measureme
 | Which part smoked in each event? | The single most useful fact. See "If You Can Find What Smoked" below |
 | Which FETs were fitted as replacements? | Threshold voltage, package insulation, genuine or not |
 | Were they clamped to the heatsink for the second event? | A TO-220 in free air overheats at a few watts |
-| What was the bench supply current limit? | The amplifier idles at 0.5–1.2A when healthy |
+| Where did the pop come from? Is any electrolytic capacitor bulged, split or leaking? | A pop usually means a capacitor |
+| What was the bench supply current limit at the end? | The amplifier idles at 0.5–1.2A when healthy |
 | Was any current drawn with the FETs removed? | Separates converter faults from everything else |
 | What was connected when it first failed? | A shorted speaker lead or wrong load points at the output stage as the origin |
 
@@ -55,6 +59,21 @@ What this does and does not tell us:
 
 The first event destroyed two FETs. The second happened with new FETs on a current-limited supply delivering about 10W. They may share a cause, or the second may be collateral damage from the first (for example a gate resistor opened by a shorted FET) or a product of the test conditions. Each failure mode below says which event it can explain.
 
+## Timeline of the Second Event
+
+1. Power applied with a low current limit, raised gradually over a few minutes. Parts were checked for heat. Nothing was warm.
+2. Powered down.
+3. Powered up again. After 10–20 seconds: a pop, then smoke.
+
+What this suggests:
+
+- **A pop points at a capacitor.** Electrolytics vent with a pop when over-voltaged or reverse-biased, usually after seconds to tens of seconds of heating, which matches the delay. Ceramic capacitors and small resistors can also crack audibly. See F1 below.
+- **The amplifier was never given its operating voltage.** The supply was in current limit at about 8V for the whole event. The rated minimum is 10.5V. Nothing observed during this event shows how the amplifier behaves under normal conditions.
+- **A voltage that stays near 8V while the limit is raised looks like the under-voltage circuit at work.** Each time the input rises far enough for the converter to run properly, it draws more than the supply will give and the input falls back. The input then hovers at the point where the converter is only partly running. The loads on the secondary draw roughly the same current whatever the rail voltage, so the input current does not fall much at low voltage: an amplifier that needs 0.5–1.2A at 14.4V can plausibly need about that at 8V too. **A healthy unit could behave exactly this way** on a supply limited to 1.2A or less.
+- **The quiet minutes prove little.** With the converter starved, most faults would not have shown as heat. They do argue weakly against a dead short directly across the supply.
+- **That starved state is hard on C821 and C822.** With short drive pulses and a loaded ±23V rail, the ±23V rail sags well below the pulse peak while the lightly loaded ±25V rail stays near it. These two capacitors sit between those rails and are rated only 6.3V. A pop after some minutes of this, shortly into a second run, fits a capacitor that had been heating.
+- **The second start was harder than the first.** It applied the set voltage with the limit already at about 1.2A, instead of creeping up from a low limit.
+
 ## The Replacement FETs Survived the Second Event
 
 The new FETs were not shorted afterwards. What follows from that:
@@ -77,12 +96,14 @@ The new FETs were not shorted afterwards. What follows from that:
 | B2 | Turn-off transistor Q901 or Q902 not working | 1 and 2 | Strong | Phase 5.4 with 10nF |
 | B3 | One side has no drive (D901/D902, R905/R906, Q901/Q902 shorted, IC920 output) | 1 and 2 | Moderate to strong | Phase 5.3, Phase 5.4 |
 | B4 | IC920 timing or soft-start fault (C927, R927, C926) | 1 and 2 | Weak to moderate | Phase 5.2, Phase 5.3 |
-| C1 | Snubber capacitor shorted (C901 or C902) | 2 | Moderate to strong | Phase 0.3, Phase 1.1 |
+| C1 | Snubber capacitor shorted (C901 or C902) | 2 | Moderate | Phase 0.3, Phase 1.1 |
 | C2 | Primary capacitors C905/C906 failed | 1 | Weak | Visual, ESR if available |
 | D1 | Shorted or leaky secondary rectifier (D801–D803, D808) | 1 and 2 | Moderate | Phase 2 |
 | D2 | Output stage fault not visible to a short test | 1 and 2 | Moderate to strong | Phase 3.1, Stage A |
 | D3 | Other rail load: regulator, op-amp, filter capacitor | 1 and 2 | Weak to moderate | Phase 3, Stage A |
 | E1 | Transformer T901 shorted turns | 1 and 2 | Moderate | Phase 4, then Stage C by elimination |
+| F1 | Electrolytic capacitor failed with a pop (C821/C822 first, then any other) | 2 | Strong | Visual inspection, Phase 0.1 |
+| F2 | Intermittent or start-up-only fault | 2 | Weak to moderate | Repeat starts in Stage C |
 
 ---
 
@@ -94,7 +115,7 @@ These need no further fault on the board. Rule them out first because they cost 
 
 - **Mechanism:** The manual gives 0.5–1.2A with no signal at 14.4V, plus start-up inrush into about 3000µF of secondary capacitance. A supply limited near that figure drops its voltage. The gate drive is about 2V below the supply, so at 8V the gates see roughly 6V.
 - **For:** The observed 1.2A is the top of the normal idle range. The supply sagged rather than collapsing to zero.
-- **Against:** A healthy unit running at 8V should not smoke on its own. Something still dissipated enough to burn, so this is probably a contributing condition, not the whole story.
+- **Against:** Something still popped and smoked. But the starved state itself can over-voltage C821/C822 (see F1), so the test conditions may account for the whole second event. If so, the only damage from it is whatever popped, and the original cause of the first event is still to be found.
 - **Test:** Stage C of the staged power-up, with the supply limit at 3A or more.
 
 ### A2. Replacement FETs Not on the Heatsink
@@ -165,7 +186,7 @@ Damage here is the usual consequence of a FET shorting gate to drain, which puts
 
 - **Mechanism:** Each drain has 10Ω + 0.01µF to ground. If the capacitor shorts, 10Ω sits from +B to ground through the primary. At 8V that is 0.8A and over 6W in a 1/4W resistor.
 - **For:** The numbers are close to what was observed, and a small resistor is exactly the kind of part that smokes. Consistent with the FETs surviving. C901 is on the side A drain node, where the original FETs shorted.
-- **Against:** The current would flow with the FETs removed too, and the resistor would usually show burn marks.
+- **Against:** The current would flow with the FETs removed too, and the resistor would usually show burn marks. A capacitor that was already shorted would have heated R915/R916 during the first few quiet minutes. It still fits if the capacitor failed at the moment of the pop.
 - **Test:** Phase 0.3 (B+ to GND settles near 10Ω) and Phase 1.1.
 
 ### C2. Primary Capacitors Failed (C905/C906)
@@ -223,6 +244,28 @@ The output transistors have only been checked for shorts in circuit. That finds 
 
 ---
 
+## F. Capacitors and Start-Up
+
+### F1. Electrolytic Capacitor Failed With a Pop
+
+- **Mechanism:** An electrolytic given too much voltage, or reverse voltage, heats internally and vents. The candidates, most exposed first:
+  - **C821, C822 (220µF, 6.3V).** They sit between the ±25V and ±23V rails and normally see about 2V. If the ±23V rail is pulled down (a sagging current-limited supply, a heavy load, a rectifier fault) while the ±25V rail stays up, or if spikes on T901 pin 7 pump the ±25V rail high (worse with a failed snubber), they can see far more than 6.3V. D804/D805 protect them only against reverse voltage.
+  - **C934 (470µF, 6.3V)** in the DC offset detector, if a channel put DC on the OFFSET line.
+  - **C819, C820 (100µF, 16V)** on the ±14V rails, if regulator Q801 or Q802 shorted.
+  - **C155 and equivalents (33µF, 16V)** in each channel's feedback network, if that channel's output went to a rail.
+- **For:** The pop. The 10–20 second delay. The FETs surviving. No burned resistors found so far.
+- **Against:** A vented capacitor is normally easy to see, and no damage has been noticed yet. Look again at the tops and bases of these parts specifically.
+- **Test:** Inspect each one for a domed or split top, a lifted base seal or electrolyte residue. A failed capacitor here is usually a *victim*: find out why it saw the voltage (Stage A and Stage C rail measurements, including the difference between the ±25V and ±23V rails, which should be about 2V).
+
+### F2. Intermittent or Start-Up-Only Fault
+
+- **Mechanism:** Something that only misbehaves at switch-on or occasionally: a missing soft start (C926, see B4), a cracked joint, an output channel that latches to a rail or oscillates at turn-on.
+- **For:** Failure came shortly after a fresh start.
+- **Against:** The first power-up never reached operating voltage, so it does not show that the unit ran normally before the restart.
+- **Test:** In Stage C, power-cycle several times through the lamp and watch the first seconds of each start on the supply meter and, if possible, a scope on a ±23V rail.
+
+---
+
 ## If You Can Find What Smoked
 
 | Part that smoked or is discolored | Points to |
@@ -236,12 +279,13 @@ The output transistors have only been checked for shorts in circuit. That finds 
 | R170… (0.1Ω emitter resistors) | D2, heavy output current in that channel |
 | R801/R802, R809/R810 | Fault on the ±25V rail |
 | Q801/Q802 area | D3 |
+| Electrolytic capacitor with a domed or split top, or residue | F1; then find why it was over-voltaged |
 | T901 | E1, or severe overload from any group D fault |
 | L920 or the area around C905/C906 | Sustained heavy primary current: A4, B3, D1, E1 |
 
 ## Order of Work
 
-1. Answer the open questions and inspect for the smoke source (free).
+1. Answer the open questions and inspect for the smoke source (free). Look first at the electrolytic capacitors C821, C822, C934, C819, C820 and the small resistors listed above.
 2. Power-off checks: gate network and snubbers, rectifiers, rail resistances, output stage (Phases 0–3).
 3. Powered, FETs removed: control circuit and gate waveforms (Phase 5). This clears or convicts all of group B.
 4. Back-feed the rails (Stage A). This clears or convicts D2 and D3.

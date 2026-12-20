@@ -17,15 +17,16 @@ This test plan was developed for a specific failure case but applies to general 
 - The two original FETs found shorted were Q903 and Q905 (side A, next to the power terminal)
 - No visible damage on PCB
 - IC920 (PWM controller) reported producing pulses
-- With FETs installed: bench supply set to 12V fell to 8V at about 1.2A, then smoke
+- With FETs installed: bench supply set to 12V stayed in current limit at about 8V while the limit was raised step by step to about 1.2A; it never reached 12V
 - The replacement FETs were not shorted after the second event, so the smoke probably came from another part
+- Second event timeline: a few minutes at about 8V with nothing warm; powered down; on powering up again, a pop and smoke after 10–20 seconds
 - Output transistors checked in circuit for shorts only (none found); not tested out of circuit or under voltage
 - B+ to GND resistance unstable (rises then falls)
 
 {{< hint warning >}}
 See [Possible Failure Modes]({{< relref "/docs/diagnostics/failure-modes" >}}) for the full list of candidate faults and which phase tests each one.
 
-**The 8V / 1.2A reading is not a fault signature by itself.** The manual's no-signal current is 0.5–1.2A at 14.4V and the operating range is 10.5–16V. A supply limited near 1A sags on a healthy unit too. Do not repeat that test condition; use the staged power-up below.
+**The 8V / 1.2A reading is not a fault signature by itself.** The manual's no-signal current is 0.5–1.2A at 14.4V and the operating range is 10.5–16V. A supply limited near 1A sags on a healthy unit too, and holding the unit at 8V may itself have caused the pop (C821/C822 are 6.3V parts between the ±25V and ±23V rails). Do not repeat that test condition; use the staged power-up below.
 {{< /hint >}}
 
 ## Questions to Answer Before Any Testing
@@ -36,7 +37,6 @@ See [Possible Failure Modes]({{< relref "/docs/diagnostics/failure-modes" >}}) f
 | Which FETs are fitted now? | The original 2SK3662 is a logic-level part in a fully insulated package | |
 | Do the fitted FETs have exposed metal tabs? | Bare tabs on the shared heatsink short the two primary ends together | |
 | Were the FETs clamped to the heatsink during the last test? | A TO-220 in free air overheats at a few watts | |
-| What current limit was set on the bench supply? | Below about 1.2A the result means nothing | |
 
 ## Pre-Test Setup
 
@@ -60,6 +60,7 @@ Examine the entire board carefully under good lighting (magnification helps).
 | Burned traces or pads | Near power section | |
 | Cracked solder joints | Around transformer T901, L920 | |
 | Bulging capacitors | C905, C906, C806, C807 | |
+| Vented, domed or leaking small electrolytics (the pop) | C821, C822 (6.3V, near the rectifiers), C934, C819, C820, C155/C255/C355/C455 | |
 | Physical damage to FET pads | Q903-Q906 locations | |
 | Solder bridges | IC920, FET pads | |
 | Signs of previous repair | Entire board | |
@@ -399,10 +400,12 @@ This needs a dual (±) bench supply, or two separate supplies or batteries in se
 | 2 | Connect REM | Bulb may flash once, then stay dark or barely glow | Bulb stays bright |
 | 3 | Wait 3 seconds | Current settles between 0.5 and 1.2A | Current above 1.5A or still climbing |
 | 4 | Read terminal voltage | Above 11V | Below 11V |
-| 5 | Read rails | ±23V rail ≈ 1.6 × terminal voltage, both polarities equal | Rails missing or unequal |
+| 5 | Read rails | ±23V rail ≈ 1.6 × terminal voltage, both polarities equal. ±25V rail about 2V above the ±23V rail | Rails missing or unequal, or more than about 5V between the 25V and 23V rails (C821/C822 are 6.3V parts) |
 | 6 | Run 2 minutes | FETs and T901 barely warm; R915/R916 warm is normal | Any part too hot to touch |
 
 If it stops at step 2 or 3 with correct gate waveforms and good rectifiers, the remaining suspects are the transformer and whatever is loading the rails.
+
+After step 6, switch off and on several times, watching the first seconds of each start. The second smoke event happened shortly after a restart.
 
 ### Stage D: Direct Power
 

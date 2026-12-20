@@ -42,10 +42,11 @@ This guide was developed while diagnosing a specific failure:
 - Amplifier smoked on power-up (twice)
 - Original 2 of 4 DC/DC converter FETs tested shorted (Q903 and Q905, the same-side pair next to the power terminal)
 - After replacing all 4 FETs, unit smoked again; the replacement FETs did not short
+- That second event: a few quiet minutes at ~8V, power off, then a pop and smoke 10–20 seconds after powering back on
 - No visible damage on PCB
 - Output transistors checked in circuit for shorts only (none found); not tested out of circuit
 - IC920 (PWM controller) verified producing correct pulses
-- Bench supply set to 12V fell to 8V at ~1.2A, then smoke
+- Bench supply set to 12V stayed in current limit at ~8V while the limit was raised to ~1.2A; it never reached 12V
 
 **Diagnosis in Progress:**
 - The 8V / 1.2A reading is not conclusive: the manual's normal idle current is 0.5–1.2A, so a supply limited near 1A sags on a healthy unit
