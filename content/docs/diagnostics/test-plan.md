@@ -18,6 +18,7 @@ This test plan was developed for a specific failure case but applies to general 
 - No visible damage on PCB
 - IC920 (PWM controller) reported producing pulses
 - With FETs installed: bench supply set to 12V fell to 8V at about 1.2A, then smoke
+- The replacement FETs were not shorted after the second event, so the smoke probably came from another part
 - Output transistors checked in circuit for shorts only (none found); not tested out of circuit or under voltage
 - B+ to GND resistance unstable (rises then falls)
 
@@ -380,6 +381,7 @@ This needs a dual (±) bench supply, or two separate supplies or batteries in se
 
 ### Stage B: Fit the FETs
 
+- [ ] FETs are known good. The set that went through the second smoke event is suspect even though none shorted; re-test or replace
 - [ ] FETs are logic-level (4V drive) types, 60V or more
 - [ ] If the package has a metal tab, an insulator is fitted under each one
 - [ ] FETs clamped to the heatsink

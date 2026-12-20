@@ -16,6 +16,7 @@ The ratings are judgement based on the schematic and the symptoms, not measureme
 | 1 | Smoked on power-up (first event) | Certain |
 | 2 | Two of the four original switching FETs were found shorted: the two next to the power terminal, **Q903 and Q905 (side A)** | Certain |
 | 3 | All four FETs replaced; smoked again (second event) | Certain |
+| 3a | The replacement FETs did **not** short in the second event | Certain (short test) |
 | 4 | During the second event the bench supply, set to 12V, fell to 8V at about 1.2A | Certain |
 | 5 | No visible damage on the PCB | As inspected so far |
 | 6 | IC920 produces pulses | Reported; test point not recorded |
@@ -54,20 +55,29 @@ What this does and does not tell us:
 
 The first event destroyed two FETs. The second happened with new FETs on a current-limited supply delivering about 10W. They may share a cause, or the second may be collateral damage from the first (for example a gate resistor opened by a shorted FET) or a product of the test conditions. Each failure mode below says which event it can explain.
 
+## The Replacement FETs Survived the Second Event
+
+The new FETs were not shorted afterwards. What follows from that:
+
+- **The current limit probably saved them.** With only about 1.2A available, almost no fault can destroy a 35A FET quickly. Survival therefore does not clear the gate drive, the transformer or the loads.
+- **The smoke most likely came from something other than a FET.** A FET that gets hot enough to smoke usually fails shorted. That shifts attention to small resistors and to the transformer: the snubber resistors (C1), the 2.2Ω resistors in the output stages (D2), the rail resistors R801/R802/R809/R810, and T901 itself (E1). Finding the smoke source is now the most valuable single step.
+- **It argues against a FET sitting in partial conduction for long** (A2, A3, B1), since that normally ends in a shorted FET, though a short run on a limited supply could stop short of that.
+- **The fitted FETs are not proven good.** "Not shorted" is the only test they have passed. If they ran hot, treat them as suspect: check gate to source is open circuit both ways and that the body diode reads normally, and replace them if there is any doubt before the final power-up.
+
 ## Summary
 
 | ID | Failure mode | Explains event | Fit | Deciding test |
 |----|--------------|----------------|-----|---------------|
 | A1 | Supply current limit below normal idle | 2 | Strong | Staged power-up, Stage C |
-| A2 | Replacement FETs not on the heatsink | 2 | Strong if true | Answer the question |
+| A2 | Replacement FETs not on the heatsink | 2 | Moderate if true | Answer the question |
 | A3 | Replacement FETs unsuitable (standard threshold, counterfeit) | 2 | Moderate | Identify the part; gate voltage vs datasheet |
 | A4 | Uninsulated FET tabs on the heatsink | 2 | Weak to moderate | B+ to heatsink resistance, Stage B |
 | A5 | Rework fault at the FET pads | 2 | Moderate | Phase 0.1, Stage B |
-| B1 | Open 2.2Ω gate resistor (R909–R912) | 2 | Strong | Phase 1.1, Phase 5.4 |
+| B1 | Open 2.2Ω gate resistor (R909–R912) | 2 | Moderate to strong | Phase 1.1, Phase 5.4 |
 | B2 | Turn-off transistor Q901 or Q902 not working | 1 and 2 | Strong | Phase 5.4 with 10nF |
 | B3 | One side has no drive (D901/D902, R905/R906, Q901/Q902 shorted, IC920 output) | 1 and 2 | Moderate to strong | Phase 5.3, Phase 5.4 |
 | B4 | IC920 timing or soft-start fault (C927, R927, C926) | 1 and 2 | Weak to moderate | Phase 5.2, Phase 5.3 |
-| C1 | Snubber capacitor shorted (C901 or C902) | 2 | Moderate | Phase 0.3, Phase 1.1 |
+| C1 | Snubber capacitor shorted (C901 or C902) | 2 | Moderate to strong | Phase 0.3, Phase 1.1 |
 | C2 | Primary capacitors C905/C906 failed | 1 | Weak | Visual, ESR if available |
 | D1 | Shorted or leaky secondary rectifier (D801–D803, D808) | 1 and 2 | Moderate | Phase 2 |
 | D2 | Output stage fault not visible to a short test | 1 and 2 | Moderate to strong | Phase 3.1, Stage A |
@@ -91,7 +101,7 @@ These need no further fault on the board. Rule them out first because they cost 
 
 - **Mechanism:** Even correct switching loss is too much for a bare TO-220 package for more than a short time; in partial conduction it overheats in seconds.
 - **For:** Would explain smoke at only 10W with nothing visibly burned on the board.
-- **Against:** None until the question is answered.
+- **Against:** The FETs were not shorted afterwards; a FET hot enough to smoke usually fails.
 - **Test:** Recall how the board was set up. Look for heat discoloration on the FET bodies.
 
 ### A3. Unsuitable Replacement FETs
@@ -154,7 +164,7 @@ Damage here is the usual consequence of a FET shorting gate to drain, which puts
 ### C1. Shorted Snubber Capacitor (C901 or C902)
 
 - **Mechanism:** Each drain has 10Ω + 0.01µF to ground. If the capacitor shorts, 10Ω sits from +B to ground through the primary. At 8V that is 0.8A and over 6W in a 1/4W resistor.
-- **For:** The numbers are close to what was observed, and a small resistor is exactly the kind of part that smokes.
+- **For:** The numbers are close to what was observed, and a small resistor is exactly the kind of part that smokes. Consistent with the FETs surviving. C901 is on the side A drain node, where the original FETs shorted.
 - **Against:** The current would flow with the FETs removed too, and the resistor would usually show burn marks.
 - **Test:** Phase 0.3 (B+ to GND settles near 10Ω) and Phase 1.1.
 
@@ -217,7 +227,7 @@ The output transistors have only been checked for shorts in circuit. That finds 
 
 | Part that smoked or is discolored | Points to |
 |-----------------------------------|-----------|
-| FET body | A1, A2, A3, B1, B2 |
+| FET body (less likely, since the replacements did not short) | A1, A2, A3, B1, B2 |
 | R909–R912 (gate resistors) | A FET shorted gate to drain; replace and re-test B1 |
 | R905/R906 or Q901/Q902 | B2, B3 |
 | R915/R916 (snubber resistors) | C1, or severe ringing from B2/B3 |

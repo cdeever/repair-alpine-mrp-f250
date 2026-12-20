@@ -41,7 +41,7 @@ This guide was developed while diagnosing a specific failure:
 **Symptoms:**
 - Amplifier smoked on power-up (twice)
 - Original 2 of 4 DC/DC converter FETs tested shorted (Q903 and Q905, the same-side pair next to the power terminal)
-- After replacing all 4 FETs, unit smoked again
+- After replacing all 4 FETs, unit smoked again; the replacement FETs did not short
 - No visible damage on PCB
 - Output transistors checked in circuit for shorts only (none found); not tested out of circuit
 - IC920 (PWM controller) verified producing correct pulses
