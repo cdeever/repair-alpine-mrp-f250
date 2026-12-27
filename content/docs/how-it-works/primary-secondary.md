@@ -1,6 +1,6 @@
 ---
 title: "Primary vs Secondary Side"
-weight: 5
+weight: 6
 ---
 
 # Primary vs Secondary Side

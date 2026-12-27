@@ -1,6 +1,6 @@
 ---
 title: "Preamp Stage"
-weight: 2
+weight: 3
 ---
 
 # Preamp Stage

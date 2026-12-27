@@ -1,6 +1,6 @@
 ---
 title: "Power Supply"
-weight: 1
+weight: 2
 ---
 
 # Power Supply (DC/DC Converter)

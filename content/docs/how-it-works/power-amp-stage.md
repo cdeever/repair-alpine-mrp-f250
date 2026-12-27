@@ -1,6 +1,6 @@
 ---
 title: "Power Amplifier Stage"
-weight: 3
+weight: 4
 ---
 
 # Power Amplifier Stage

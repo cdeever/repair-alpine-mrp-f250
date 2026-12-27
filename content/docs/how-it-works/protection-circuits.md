@@ -1,6 +1,6 @@
 ---
 title: "Protection Circuits"
-weight: 4
+weight: 5
 ---
 
 # Protection Circuits
