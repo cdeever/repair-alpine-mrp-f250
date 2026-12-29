@@ -70,10 +70,33 @@ What this suggests:
 - **A pop points at a capacitor.** Electrolytics vent with a pop when over-voltaged or reverse-biased, usually after seconds to tens of seconds of heating, which matches the delay. Ceramic capacitors and small resistors can also crack audibly. See F1 below.
 - **The amplifier was never given its operating voltage.** The supply was in current limit at about 8V for the whole event. The rated minimum is 10.5V. Nothing observed during this event shows how the amplifier behaves under normal conditions.
 - **A voltage that stays near 8V while the limit is raised looks like the under-voltage circuit at work.** From the component values it trips near 7V, and anywhere from about 5V to 10V with the tolerance of the resistors inside Q930. When the amplifier wants more current than the supply will give, the input falls until this circuit cuts back the drive, and it stays there.
-- **That means the amplifier wanted more than about 1.2A at 8V, which looks too much.** An estimate from the schematic is 0.5–0.6A for a healthy unit at 8V: about 85mA on each ±23V rail (mostly the 18 preamp op-amps) and 45mA on each ±25V rail, multiplied by the transformer ratio, plus switching losses. A healthy unit should therefore have pulled clear of 8V before the limit reached 1.2A. This is an estimate, not a measurement, and the manual allows up to 1.2A at 14.4V, so it is a pointer and not proof.
+- **That means the amplifier wanted more than about 1.2A at 8V, which looks too much.** An estimate from the schematic is about 0.5A for a healthy unit at 8V. Even a unit that idles at the manual's maximum, 1.2A at 14.4V, should want only about 1A at 8V. This is an estimate, not a measurement, and the 1.2A was only read as "about", so it is a pointer and not proof. The lab below shows the difference.
 - **The quiet minutes prove little.** With the converter starved, most faults would not have shown as heat. They do argue weakly against a dead short directly across the supply.
 - **The starved state alone does not over-voltage C821 and C822.** An earlier version of this page said that it did. While D802 conducts, it ties the transformer pin to the ±23V rail, and pin 7 can only be one short winding above that. A simulation of the converter at 8V, with narrow pulses, a 1A load and poor winding coupling, gave no more than about 2V across these 6.3V parts. See F1 for what can over-voltage them.
 - **The second start was harder than the first.** It applied the set voltage with the limit already at about 1.2A, instead of creeping up from a low limit.
+
+### Try It: Why Does It Sit at 8V?
+
+This is the second event as a model: a bench supply with a current limit, and an amplifier with an under-voltage cut-out. The × on the graph is the real reading.
+
+{{< lab name="starved" models="starved" caption="Calculated from the schematic. Only the × was read on this amplifier." >}}
+**Included:** the turns ratio of T901, the current that each part of the circuit needs on its rails, losses in the snubbers and the core, and Q930 cutting back the drive at the trip point. A switching simulation of the whole converter in ngspice gives the same voltages within 0.1V, and the same currents within about 0.06A.
+
+**Left out:** start-up, ripple, the test leads, and the cause of the extra load. The model shows that something draws too much. It cannot say what. FETs that conduct together, for example, would look much the same as a load on the rails.
+
+**Assumed:** 4.5mA for each preamp op-amp. The trip point is 7V from the part values, and 5 to 10V with tolerance. "Healthy current" covers the whole range in the manual.
+{{< /lab >}}
+
+1. **[A healthy amplifier, limited to 0.3A](#lab=starved).** It sits at 7V, in current limit. So a healthy unit can do this too, if the limit is low enough.
+2. **[Raise the limit to 0.6A](#lab=starved&limit=0.6).** It wants only 0.56A, so the voltage climbs to 12V and the supply leaves current limit.
+3. **[The thirstiest healthy unit, at 1.2A](#lab=starved&limit=1.2&idle=1.2).** This one uses the most that the manual allows. It wants 1.12A at 12V, and still gets there, but only just.
+4. **[An extra 0.3A on each rail](#lab=starved&limit=1.2&kind=1&trip=8).** With the trip point at 8V, this one passes through the ×. Raising the limit from 0.6A to 1.2A changes nothing on the voltmeter.
+5. **[Raise the limit to 3A](#lab=starved&limit=3&kind=1&trip=8).** The voltage recovers to 12V, and the supply looks happy. But the extra load now takes 11.5W, and something is getting hot. A normal voltage is not proof of a healthy amplifier. The current is 1.52A, and that is the clue.
+6. **[C901 shorted](#lab=starved&limit=0.5&kind=2).** Below the trip point, the voltage follows the limit, because 10Ω is across the supply even with the converter stopped. Then it sticks at 7V as well. But R915 would have to take 2W here and up to about 10W at the trip point. It is a 1/4W part, so it would soon burn.
+
+**The lesson:** the voltage where it sticks says nothing about the fault. It is only the trip point. The limit at which it breaks free tells how much current the amplifier wants.
+
+> **Do not repeat this on the real amplifier.** Find the extra load with the power off, then with Stage A of the [Test Plan]({{< relref "/docs/diagnostics/test-plan" >}}).
 
 ## The Replacement FETs Survived the Second Event
 
@@ -116,7 +139,7 @@ These need no further fault on the board. Rule them out first because they cost 
 
 - **Mechanism:** The manual gives 0.5–1.2A with no signal at 14.4V, plus start-up inrush into about 3000µF of secondary capacitance. A supply limited near that figure drops its voltage. The gate drive is about 2V below the supply, so at 8V the gates see roughly 6V.
 - **For:** The observed 1.2A is the top of the manual's idle range. The supply sagged rather than collapsing to zero.
-- **Against:** Something still popped and smoked, and the starved state does not explain that by itself (see F1). The estimated current of a healthy unit at 8V is only 0.5–0.6A, so a limit of 1.2A should have been enough. An extra load is the more likely reading.
+- **Against:** Something still popped and smoked, and the starved state does not explain that by itself (see F1). The estimated current of a healthy unit at 8V is only about 0.5A, so a limit of 1.2A should have been enough. An extra load is the more likely reading.
 - **Test:** Stage C of the staged power-up, with the supply limit at 3A or more.
 
 ### A2. Replacement FETs Not on the Heatsink

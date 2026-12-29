@@ -7,9 +7,9 @@ Labs are executable models, not animations. The framework (`core.js`, the `lab` 
 | Model, with its assumptions listed at the top | `models/*.js` (no page code, so Node can test it) |
 | Lab: controls, readouts, drawing | `labs/*.js` |
 | Tests, run before every deployment | `tests/labs/*.test.js` |
-| Reference solved by ngspice | `tests/labs/make_reference.py` writes `gatedrive_reference.json` |
+| Reference solved by ngspice | `tests/labs/make_reference.py` writes `gatedrive_reference.json`; `make_starved_reference.py` writes `starved_reference.json` |
 
-`make_reference.py` needs ngspice, so run it by hand when the circuit or a value changes. The tests use the stored result.
+Both scripts need ngspice, so run them by hand when the circuit or a value changes. The tests use the stored results.
 
 ```sh
 node --test tests/labs/*.test.js

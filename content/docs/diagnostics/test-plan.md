@@ -26,7 +26,7 @@ This test plan was developed for a specific failure case but applies to general 
 {{< hint warning >}}
 See [Possible Failure Modes]({{< relref "/docs/diagnostics/failure-modes" >}}) for the full list of candidate faults and which phase tests each one.
 
-**The 8V / 1.2A reading is not a fault signature by itself.** The manual's no-signal current is 0.5–1.2A at 14.4V and the operating range is 10.5–16V. But a healthy unit is estimated to need only 0.5–0.6A at 8V, so the reading leans towards an extra load. Stage A shows whether that load is on the amplifier side. Do not repeat that test condition; use the staged power-up below.
+**The 8V / 1.2A reading is not a fault signature by itself.** The manual's no-signal current is 0.5–1.2A at 14.4V and the operating range is 10.5–16V. But a healthy unit is estimated to need only about 0.5A at 8V, so the reading leans towards an extra load ([try it]({{< relref "/docs/diagnostics/failure-modes" >}}#try-it-why-does-it-sit-at-8v)). Stage A shows whether that load is on the amplifier side. Do not repeat that test condition; use the staged power-up below.
 {{< /hint >}}
 
 ## Questions to Answer Before Any Testing
