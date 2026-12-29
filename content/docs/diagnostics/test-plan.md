@@ -26,7 +26,7 @@ This test plan was developed for a specific failure case but applies to general 
 {{< hint warning >}}
 See [Possible Failure Modes]({{< relref "/docs/diagnostics/failure-modes" >}}) for the full list of candidate faults and which phase tests each one.
 
-**The 8V / 1.2A reading is not a fault signature by itself.** The manual's no-signal current is 0.5–1.2A at 14.4V and the operating range is 10.5–16V. A supply limited near 1A sags on a healthy unit too, and holding the unit at 8V may itself have caused the pop (C821/C822 are 6.3V parts between the ±25V and ±23V rails). Do not repeat that test condition; use the staged power-up below.
+**The 8V / 1.2A reading is not a fault signature by itself.** The manual's no-signal current is 0.5–1.2A at 14.4V and the operating range is 10.5–16V. But a healthy unit is estimated to need only 0.5–0.6A at 8V, so the reading leans towards an extra load. Stage A shows whether that load is on the amplifier side. Do not repeat that test condition; use the staged power-up below.
 {{< /hint >}}
 
 ## Questions to Answer Before Any Testing
@@ -45,7 +45,7 @@ The bench supply is a Mastech-branded dual-output version of the HY3005 (the sin
 | Stage | Needs | Dual 0–30V supply |
 |-------|-------|-------------------|
 | Phase 5, FETs removed | Under 0.3A at 14.4V | Yes, one channel |
-| Stage A back-feed | ± rails, 0.5A limit per rail | Yes: the two channels in series, junction to GND. Use the supply's series/tracking mode if it has one, otherwise wire the channels in series by hand and set each separately |
+| Stage A back-feed | ± rails, 0.2A limit per rail | Yes: the two channels in series, junction to GND. Use the supply's series/tracking mode if it has one, otherwise wire the channels in series by hand and set each separately |
 | Stages C and D, first power-up and idle | 0.5–1.2A plus start-up inrush; limit at 3A or more | Yes: one channel with its current limit at maximum. If the channels are 3A, use parallel mode if the supply has it |
 | Phase 10–11, rails and signal with no load | About 1A | Yes |
 | Phase 12.1, 1W per channel | 2–3A | Yes with a 5A channel or parallel mode; marginal on a single 3A channel |
@@ -53,6 +53,14 @@ The bench supply is a Mastech-branded dual-output version of the HY3005 (the sin
 | Phase 12.3 and 13, full power | 18 ±5A | No: fused car battery |
 
 To confirm before use: note the exact model number, the per-channel current rating, and whether the front panel has series/parallel (tracking) switches. Check that a channel's current knob is turned fully up before Stage C; the last attempt failed because the supply was current-limiting.
+
+## Discharging the Rails
+
+{{< hint danger >}}
+**Drain the ±25V rails first, slowly.** Hold a 470Ω 2W resistor across C802 for about 5 seconds, then across C803. The ±23V rails follow through D804/D805. Then check C802, C803, C806 and C807 with a meter.
+
+**Never short the ±23V rails (C806, C807) to discharge them.** The charge left in C802/C803 then goes into C821/C822, which are 6.3V parts. Simulated from full rails, C821 sees about 13V.
+{{< /hint >}}
 
 ## Pre-Test Setup
 
@@ -74,9 +82,9 @@ Examine the entire board carefully under good lighting (magnification helps).
 | Burned/discolored components | Entire board | |
 | Discolored or cracked SMD resistors | R905, R906, R909–R912, R915, R916, R901–R904 | |
 | Burned traces or pads | Near power section | |
-| Cracked solder joints | Around transformer T901, L920 | |
+| Cracked solder joints | D802, D803, around transformer T901, L920 | |
 | Bulging capacitors | C905, C906, C806, C807 | |
-| Vented, domed or leaking small electrolytics (the pop) | C821, C822 (6.3V, near the rectifiers), C934, C819, C820, C155/C255/C355/C455 | |
+| Vented, domed or leaking small electrolytics (the pop) | C821, C822 (6.3V, near the rectifiers) first; then C819, C820 | |
 | Physical damage to FET pads | Q903-Q906 locations | |
 | Solder bridges | IC920, FET pads | |
 | Signs of previous repair | Entire board | |
@@ -166,18 +174,20 @@ Base is on the IC920 output, emitter on the gate bus, collector on GND.
 ## Phase 2: Secondary Rectifier Diodes (Power Off)
 
 {{< hint warning >}}
-**HIGH PRIORITY** - A shorted rectifier is a short across the transformer secondary.
+**HIGH PRIORITY** - A shorted rectifier is a short across the transformer secondary. An open D802 or D803 puts nearly the full rail voltage on C821 or C822 (6.3V parts), which fits the pop.
 {{< /hint >}}
 
-D802 and D803 are dual diodes in three-lead packages. Test each half.
+D802 and D803 are dual diodes in three-lead packages. **In circuit, the transformer winding joins the two halves, so the meter reads both at once.** One shorted half shows, but not which one. One open half does not show at all. Lift the part to test each half; do this if anything reads oddly, or if C821 or C822 is damaged.
 
 ### D802 - FCH10A15 (Schottky, common cathode) → +23V
 ### D803 - FRH10A15 (Schottky, common anode) → -23V
 
-| Diode | Forward, each half | Reverse, each half | Pass/Fail |
-|-------|--------------------|--------------------|-----------|
-| D802 | 0.2-0.5V / Actual: _____ / _____ | See note / Actual: _____ / _____ | |
-| D803 | 0.2-0.5V / Actual: _____ / _____ | See note / Actual: _____ / _____ | |
+| Diode | Forward | Reverse | Pass/Fail |
+|-------|---------|---------|-----------|
+| D802 in circuit (both halves) | 0.2-0.5V / Actual: _____ | See note / Actual: _____ | |
+| D802 lifted | 0.2-0.5V / Actual: _____ / _____ | OL or high / Actual: _____ / _____ | |
+| D803 in circuit (both halves) | 0.2-0.5V / Actual: _____ | See note / Actual: _____ | |
+| D803 lifted | 0.2-0.5V / Actual: _____ / _____ | OL or high / Actual: _____ / _____ | |
 
 ### D801, D808 - 11EFS2 → ±25V
 
@@ -186,7 +196,7 @@ D802 and D803 are dual diodes in three-lead packages. Test each half.
 | D801 | 0.4-0.6V / Actual: _____ | See note / Actual: _____ | |
 | D808 | 0.4-0.6V / Actual: _____ | See note / Actual: _____ | |
 
-**Note:** In circuit, the reverse reading charges the filter capacitors through the winding, so it starts low and climbs. A reading that stays near 0V in both directions means shorted.
+**Note:** In circuit, the reverse reading charges the filter capacitors through the winding, so it starts low and climbs. A reading that stays near 0V in both directions means shorted. OL in the forward direction means open, or a cracked joint: probe from the transformer pin to the capacitor, not on the diode leads, so that the joints are included.
 
 ---
 
@@ -256,6 +266,8 @@ If neither is available, the series-lamp power-up in Stage C is the practical te
 ---
 
 ## Phase 5: Control Circuit, Powered, FETs Removed
+
+If a dual supply is available, do [Stage A](#stage-a-back-feed-of-the-amplifier-side-fets-still-out) first: it shows which side of the transformer the extra load is on.
 
 **Setup:** Bench supply at 14.4V, 300mA current limit, B+ and GND connected, REM open.
 
@@ -375,20 +387,24 @@ Use the powered voltages from [Terminal Voltages]({{< relref "/docs/diagnostics/
 ## Staged Power-Up (After Repairs)
 
 {{< hint danger >}}
-**Only proceed after Phases 0–5 pass.** Never limit the supply below the amplifier's normal idle current and then judge the result.
+**Stage A needs Phases 0–3 to pass. Stages B to D need all of Phases 0–5 to pass.** Never limit the supply below the amplifier's normal idle current and then judge the result.
 {{< /hint >}}
 
-### Stage A: Optional Back-Feed of the Amplifier Side (FETs Still Out)
+### Stage A: Back-Feed of the Amplifier Side (FETs Still Out)
+
+**Do this before Phase 5 if possible.** It needs only the power-off checks (Phases 0–3) to pass, and it shows which side of the transformer the extra load is on. It does not test D802/D803, because it bypasses them.
 
 This needs a dual (±) bench supply (see "Bench Supply for This Repair" above), or two separate supplies or batteries in series with the junction on GND; ±12V is enough. It proves the output stages, regulators and preamp are healthy without running the converter.
 
 1. Leave the power terminals disconnected.
 2. Connect the dual supply to +23V (C806 positive), -23V (C807 negative) and GND.
-3. Set the current limit to 0.5A per rail. Raise both rails together from 0V to ±20V (or as high as the supplies allow), watching the current as the voltage rises. A current that climbs steeply with voltage means something is breaking down or a channel is conducting.
+3. Set the current limit to 0.2A per rail. The ±25V rails are fed through D804/D805, which are small signal diodes, and a 0.5A fault could destroy them. Raise the limit only if R801 and R802 show normal voltage. Raise both rails together from 0V to ±20V (or as high as the supplies allow), watching the current as the voltage rises. A current that climbs steeply with voltage means something is breaking down or a channel is conducting.
+4. At the end, turn both rails down together over several seconds, then follow [Discharging the Rails](#discharging-the-rails).
 
 | Check | Expected | Actual | Pass/Fail |
 |-------|----------|--------|-----------|
-| Current per rail at ±20V | Well under 0.5A, similar on both rails | | |
+| Current per rail at ±20V | About 0.13A (estimate), similar on both rails. Hitting the 0.2A limit before ±20V means the extra load is here | | |
+| Voltage across R801 and R802 (2.2Ω) | About 0.1V (45mA each, estimate) | | |
 | +14V / -14V rails | About ±14V | | |
 | DC at each speaker terminal | Near 0V (the mute and protection circuits are unpowered, so judge only gross faults) | | |
 | Voltage across each half of R170, R270, R370, R470 | A few mV at most (manual voltages show the output transistors almost off at idle) | | |
@@ -418,6 +434,8 @@ This needs a dual (±) bench supply (see "Bench Supply for This Repair" above), 
 | 4 | Read terminal voltage | Above 11V | Below 11V |
 | 5 | Read rails | ±23V rail ≈ 1.6 × terminal voltage, both polarities equal. ±25V rail about 2V above the ±23V rail | Rails missing or unequal, or more than about 5V between the 25V and 23V rails (C821/C822 are 6.3V parts) |
 | 6 | Run 2 minutes | FETs and T901 barely warm; R915/R916 warm is normal | Any part too hot to touch |
+
+**A bright lamp with the terminals stuck near 7–8V** is the under-voltage circuit holding the converter back because something is drawing too much. It is the same state as the second event. Switch off; do not wait for it to clear.
 
 If it stops at step 2 or 3 with correct gate waveforms and good rectifiers, the remaining suspects are the transformer and whatever is loading the rails.
 
@@ -577,8 +595,8 @@ Remove the lamp. Set the supply to 14.4V with a 3A limit and repeat steps 1–6.
 | Thermal | Run until heatsink hot, then check | Output mutes, LED may blink | | |
 | DC Offset | Inject DC at input (carefully) | Output mutes | | |
 | Short circuit | Briefly short output (use fuse in line) | Output mutes, no damage | | |
-| Overvoltage | Raise supply to 16V briefly | Should continue operating | | |
-| Undervoltage | Lower supply slowly from 10.5V | Converter shuts down cleanly at some lower voltage; restarts when raised | | |
+| Overvoltage | Raise supply to 16V briefly | Should continue operating (the trip point works out near 18V; do not go there, C905/C906 are 16V parts) | | |
+| Undervoltage | Lower supply slowly from 10.5V | Converter stops at about 7V (5–10V with part tolerances); restarts when raised | | |
 
 {{< hint warning >}}
 **Short Circuit Test:** Place a 1A fast-blow fuse in series with the short. This protects both the amp and your test setup.

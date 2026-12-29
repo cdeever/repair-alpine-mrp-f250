@@ -8,7 +8,7 @@ weight: 2
 The power supply converts 10.5–16 V automotive power into the bipolar rails the amplifier needs. It is an **unregulated push-pull converter**: IC920 runs the FETs at close to full duty and the rail voltages simply follow the battery voltage through the transformer turns ratio.
 
 {{< hint info >}}
-Everything on this page was checked against schematic 3/3 (service manual page 11) and the terminal voltage table (page 12). The schematic wires do not render in macOS Preview; use Acrobat or the readable copy `MRP-F250-schematics-readable.pdf` in the repository root.
+Everything on this page was checked against schematic 3/3 (service manual page 11) and the terminal voltage table (page 12). The schematic wires do not render in macOS Preview; use Acrobat or another viewer.
 {{< /hint >}}
 
 ## Block Diagram
@@ -98,7 +98,7 @@ The uPC494 (TL494 equivalent) generates the two alternating drive signals.
 |-----|----------|--------------|----------------|
 | 1 | Error amp 1 non-inverting input | Thermal / over-voltage detect | 1.6V (varies with temperature) |
 | 2 | Error amp 1 inverting input | 2.5V divider R929/R930 | 2.5V |
-| 3 | Feedback / compensation | C928 | 0.1V |
+| 3 | Feedback / compensation | C928, R946, and Q922 (set time mute) | 0.1V |
 | 4 | Dead-time control | Soft start C926 / R928 | 0V (after start-up) |
 | 5 | CT | C927 1000pF | 1.8V |
 | 6 | RT | R927 12kΩ | 3.8V |
@@ -185,7 +185,7 @@ The manual gives the ratio as 5:8:1. Read as primary half : secondary half : ext
 | ±23V POWER | C806/C807 (1000µF/50V), C808/C809 (220µF/50V) | Output transistor collectors, ±14V regulators |
 | ±25V DRIVER | C821/C822 (220µF/6.3V, stacked on the ±23V rails), then R809/R810 (4.7Ω) and C802/C803 (220µF/50V) | Driver and first-amp stages |
 
-D804/D805 (DAN202) with R801/R802 link the ±23V and ±25V rails.
+D804/D805 (DAN202) with R801/R802 link the ±23V and ±25V rails. They stop C821/C822 from being reverse-biased, but do not limit the forward voltage. C821/C822 are safe only while D802/D803 keep the ±23V rails up. See [Possible Failure Modes]({{< relref "/docs/diagnostics/failure-modes" >}}), F1.
 
 **Rails follow the input voltage.** Expect roughly 1.6 × the voltage at the power terminals:
 
@@ -215,9 +215,9 @@ D804/D805 (DAN202) with R801/R802 link the ±23V and ±25V rails.
 **Test:** Scope the gate pads with the FETs removed (see the test plan). DMM checks of Q901/Q902, D901/D902, R905/R906 and R909–R912.
 
 ### 3. Rectifier Diode Failure (D801–D803, D808)
-**Cause:** Overcurrent from an output stage failure
-**Symptom:** Short across the secondary, heavy primary current
-**Test:** Diode test, each half of the dual parts separately
+**Cause:** Overcurrent from an output stage failure, or a cracked joint
+**Symptom:** Shorted: heavy primary current. D802 or D803 open: a missing ±23V rail and damage to C821 or C822
+**Test:** Diode test. Lift the dual parts to test each half, because the winding joins the halves in circuit
 
 ### 4. Snubber Failure (R915/C901, R916/C902)
 **Cause:** A shorted 0.01 µF capacitor puts 10 Ω from +B to ground through the primary

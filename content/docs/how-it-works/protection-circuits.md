@@ -5,7 +5,7 @@ weight: 5
 
 # Protection Circuits
 
-The MRP-F250 includes multiple protection circuits to prevent damage from fault conditions. The fault detectors shut down the DC/DC converter through IC920; a separate mute driver silences the audio while the supply starts and stops. Block names below are the ones printed on schematic 3/3 (manual page 11).
+The MRP-F250 includes multiple protection circuits to prevent damage from fault conditions. The fault detectors shut down the DC/DC converter through IC920; a mute driver silences the audio while the supply starts and stops, and when IC920 cuts the drive. Block names below are the ones printed on schematic 3/3 (manual page 11).
 
 ## Protection Overview
 
@@ -60,7 +60,8 @@ digraph protection_system {
     current -> latch [color="#c0392b"]
     dc      -> latch [color="#c0392b"]
     latch   -> ic920 [color="#c0392b"]
-    rem -> settime [style=dashed, color="#c0392b"]
+    rem -> driver [style=dashed, color="#c0392b", constraint=false]
+    ic920 -> settime [style=dashed, color="#c0392b", constraint=false]
     ic920 -> conv [color="#8e44ad"]
     mute -> amp [color="#2f6fb3"]
 }
@@ -69,7 +70,7 @@ digraph protection_system {
 Read from schematic 3/3, not yet confirmed by measurement:
 
 - Every fault detector ends at IC920 and stops the converter. Thermal and over-voltage reach IC920 pin 1 through diodes; overcurrent and DC offset set a latch (Q926/Q927) that drives the same line through D923; under-voltage uses pins 15 and 16
-- The mute driver is separate. It follows the 5V reference and the set time mute (Q922), so it silences the audio while the supply starts and stops
+- The mute driver follows the 5V reference and the set time mute (Q922). Q922 is driven from IC920 pin 3, so the audio is also muted whenever a detector makes the IC cut the drive
 
 ## Protection Types
 
@@ -92,13 +93,14 @@ Read from schematic 3/3, not yet confirmed by measurement:
 **Purpose:** Prevents DC voltage from reaching speakers (which causes damage)
 
 **Components:**
-- Part of Q163/Q263/Q363/Q463 circuit
-- Integrating network to detect sustained DC
+- R178/R278/R378/R478 from each output to the shared OFFSET line (22kΩ on the schematic, 47kΩ in the parts list)
+- C934 (470µF), which averages out the audio
+- Q928 and Q929 (2SC2412K), one for each polarity
 
 **Operation:**
 - Monitors output for DC offset
 - Brief transients are ignored
-- Sustained DC (>threshold) triggers mute
+- Sustained DC turns on Q928 or Q929, which sets the Q926/Q927 latch and stops the converter
 
 ### 3. Thermal Detection
 
@@ -126,10 +128,11 @@ A thermal fault therefore shuts down the power supply itself, not just the audio
 ### 4. Over-Voltage Detection
 
 **Components:**
-- D922 (UDZS15B, 15V zener) from REM ON+B, with R946 (18kΩ) to ground
+- D922 (UDZS15B, 15V zener) from REM ON+B, into the TH920/R932 divider. R946 (18kΩ) joins the same point to IC920 pin 3
 
 **Operation:**
-- When +B exceeds roughly 16V the zener conducts and raises the same IC920 pin 1 line used by the thermal detectors
+- The zener starts to conduct above 15V, but the divider point must reach about 3V to lift IC920 pin 1 past 2.5V. The trip point therefore works out near 18V. The manual does not give a figure
+- When the IC trips, pin 3 goes high and R946 pushes the divider point up further, so +B must fall by about another volt before the converter restarts
 - The converter drive is cut back
 
 ### 5. Under-Voltage Detection
@@ -141,13 +144,13 @@ A thermal fault therefore shuts down the power supply itself, not just the audio
 **Operation:**
 - With normal +B, Q930 is on and holds IC920 pin 16 at 0V
 - If +B falls too far, Q930 turns off, pin 16 rises above the 2.5V on pin 15, and IC920 stops the drive
-- The manual does not give the trip voltage. The rated operating range is 10.5–16V; from the component values the trip point is well below 10.5V
+- The manual does not give the trip voltage. The rated operating range is 10.5–16V; from the component values the trip point is about 7V, and anywhere from about 5V to 10V with the tolerance of the resistors inside Q930
 
 **Consequence for bench testing:** between the trip point and 10.5V the converter still runs, but with reduced gate drive. Do not test with a supply that has sagged into that range.
 
 ### 6. Set Time Mute (Turn-On Delay) and Soft Start
 
-**Set time mute:** Q922 (DTC114EK), with C930 (100µF) and C931 (22µF) in the mute driver, holds the audio muted while the supply starts and stops.
+**Set time mute:** Q922 (DTC114EK, driven from IC920 pin 3), with C930 (100µF) and C931 (22µF) in the mute driver, holds the audio muted while the supply starts and stops.
 
 **Converter soft start:** C926 (100µF) from the 5V reference to IC920 pin 4, with R928 (6.8kΩ) to ground. Pin 4 starts at 5V (drive off) and decays to 0V over a second or two, so the drive builds up gradually. A failed C926 removes the soft start.
 

@@ -49,9 +49,11 @@ This guide was developed while diagnosing a specific failure:
 - Bench supply set to 12V stayed in current limit at ~8V while the limit was raised to ~1.2A; it never reached 12V
 
 **Diagnosis in Progress:**
-- The 8V / 1.2A reading is not conclusive: the manual's normal idle current is 0.5–1.2A, so a supply limited near 1A sags on a healthy unit
-- First checks: the gate network (R909–R912, D901/D902, Q901/Q902) and snubbers, gate waveforms with the FETs removed, and whether the replacement FETs are logic-level, insulated and on the heatsink
-- Then: secondary rectifiers, rail loads, the output stages under voltage, and last the transformer
+- The 8V / 1.2A reading leans towards an extra load: a healthy unit is estimated to need only 0.5–0.6A at 8V. It is not proof, because the manual allows 0.5–1.2A at idle
+- First, with the power off: inspect C821/C822, D802/D803 and their solder joints. An open D802 or D803 would over-voltage C821 or C822, which fits the pop
+- Next, back-feed the rails (Stage A of the test plan) to see which side of the transformer the load is on
+- Then: the gate network (R909–R912, D901/D902, Q901/Q902) and snubbers, gate waveforms with the FETs removed, and whether the replacement FETs are logic-level, insulated and on the heatsink
+- Last: the transformer
 - See [Possible Failure Modes]({{< relref "/docs/diagnostics/failure-modes" >}}) for the full list of candidates
 - See the [Test Plan]({{< relref "/docs/diagnostics/test-plan" >}})
 

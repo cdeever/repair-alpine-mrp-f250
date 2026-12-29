@@ -49,7 +49,7 @@ Full post-repair verification plan for car audio amplifiers — from cold board 
 
 {{< hint danger >}}
 **High Voltage Warning**
-The ±23V rails can deliver significant current. Always discharge capacitors before working on the board.
+The ±23V rails can deliver significant current. Always discharge capacitors before working on the board. Drain the ±25V rails first through 470Ω and never short the ±23V rails; see [Discharging the Rails]({{< relref "/docs/diagnostics/test-plan" >}}#discharging-the-rails).
 {{< /hint >}}
 
 {{< hint warning >}}

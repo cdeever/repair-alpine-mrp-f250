@@ -69,9 +69,10 @@ What this suggests:
 
 - **A pop points at a capacitor.** Electrolytics vent with a pop when over-voltaged or reverse-biased, usually after seconds to tens of seconds of heating, which matches the delay. Ceramic capacitors and small resistors can also crack audibly. See F1 below.
 - **The amplifier was never given its operating voltage.** The supply was in current limit at about 8V for the whole event. The rated minimum is 10.5V. Nothing observed during this event shows how the amplifier behaves under normal conditions.
-- **A voltage that stays near 8V while the limit is raised looks like the under-voltage circuit at work.** Each time the input rises far enough for the converter to run properly, it draws more than the supply will give and the input falls back. The input then hovers at the point where the converter is only partly running. The loads on the secondary draw roughly the same current whatever the rail voltage, so the input current does not fall much at low voltage: an amplifier that needs 0.5–1.2A at 14.4V can plausibly need about that at 8V too. **A healthy unit could behave exactly this way** on a supply limited to 1.2A or less.
+- **A voltage that stays near 8V while the limit is raised looks like the under-voltage circuit at work.** From the component values it trips near 7V, and anywhere from about 5V to 10V with the tolerance of the resistors inside Q930. When the amplifier wants more current than the supply will give, the input falls until this circuit cuts back the drive, and it stays there.
+- **That means the amplifier wanted more than about 1.2A at 8V, which looks too much.** An estimate from the schematic is 0.5–0.6A for a healthy unit at 8V: about 85mA on each ±23V rail (mostly the 18 preamp op-amps) and 45mA on each ±25V rail, multiplied by the transformer ratio, plus switching losses. A healthy unit should therefore have pulled clear of 8V before the limit reached 1.2A. This is an estimate, not a measurement, and the manual allows up to 1.2A at 14.4V, so it is a pointer and not proof.
 - **The quiet minutes prove little.** With the converter starved, most faults would not have shown as heat. They do argue weakly against a dead short directly across the supply.
-- **That starved state is hard on C821 and C822.** With short drive pulses and a loaded ±23V rail, the ±23V rail sags well below the pulse peak while the lightly loaded ±25V rail stays near it. These two capacitors sit between those rails and are rated only 6.3V. A pop after some minutes of this, shortly into a second run, fits a capacitor that had been heating.
+- **The starved state alone does not over-voltage C821 and C822.** An earlier version of this page said that it did. While D802 conducts, it ties the transformer pin to the ±23V rail, and pin 7 can only be one short winding above that. A simulation of the converter at 8V, with narrow pulses, a 1A load and poor winding coupling, gave no more than about 2V across these 6.3V parts. See F1 for what can over-voltage them.
 - **The second start was harder than the first.** It applied the set voltage with the limit already at about 1.2A, instead of creeping up from a low limit.
 
 ## The Replacement FETs Survived the Second Event
@@ -87,7 +88,7 @@ The new FETs were not shorted afterwards. What follows from that:
 
 | ID | Failure mode | Explains event | Fit | Deciding test |
 |----|--------------|----------------|-----|---------------|
-| A1 | Supply current limit below normal idle | 2 | Strong | Staged power-up, Stage C |
+| A1 | Supply current limit below normal idle | 2 | Weak to moderate | Stage A rail currents, then Stage C |
 | A2 | Replacement FETs not on the heatsink | 2 | Moderate if true | Answer the question |
 | A3 | Replacement FETs unsuitable (standard threshold, counterfeit) | 2 | Moderate | Identify the part; gate voltage vs datasheet |
 | A4 | Uninsulated FET tabs on the heatsink | 2 | Weak to moderate | B+ to heatsink resistance, Stage B |
@@ -98,11 +99,11 @@ The new FETs were not shorted afterwards. What follows from that:
 | B4 | IC920 timing or soft-start fault (C927, R927, C926) | 1 and 2 | Weak to moderate | Phase 5.2, Phase 5.3 |
 | C1 | Snubber capacitor shorted (C901 or C902) | 2 | Moderate | Phase 0.3, Phase 1.1 |
 | C2 | Primary capacitors C905/C906 failed | 1 | Weak | Visual, ESR if available |
-| D1 | Shorted or leaky secondary rectifier (D801–D803, D808) | 1 and 2 | Moderate | Phase 2 |
+| D1 | Secondary rectifier shorted, leaky or open (D801–D803, D808) | 1 and 2 | Moderate to strong | Phase 2 |
 | D2 | Output stage fault not visible to a short test | 1 and 2 | Moderate to strong | Phase 3.1, Stage A |
 | D3 | Other rail load: regulator, op-amp, filter capacitor | 1 and 2 | Weak to moderate | Phase 3, Stage A |
 | E1 | Transformer T901 shorted turns | 1 and 2 | Moderate | Phase 4, then Stage C by elimination |
-| F1 | Electrolytic capacitor failed with a pop (C821/C822 first, then any other) | 2 | Strong | Visual inspection, Phase 0.1 |
+| F1 | Electrolytic capacitor failed with a pop (C821/C822, if D802/D803 or their joints are open) | 2 | Moderate | Visual inspection, Phase 0.1, Phase 2 |
 | F2 | Intermittent or start-up-only fault | 2 | Weak to moderate | Repeat starts in Stage C |
 
 ---
@@ -114,8 +115,8 @@ These need no further fault on the board. Rule them out first because they cost 
 ### A1. Supply Current Limit Below Normal Idle
 
 - **Mechanism:** The manual gives 0.5–1.2A with no signal at 14.4V, plus start-up inrush into about 3000µF of secondary capacitance. A supply limited near that figure drops its voltage. The gate drive is about 2V below the supply, so at 8V the gates see roughly 6V.
-- **For:** The observed 1.2A is the top of the normal idle range. The supply sagged rather than collapsing to zero.
-- **Against:** Something still popped and smoked. But the starved state itself can over-voltage C821/C822 (see F1), so the test conditions may account for the whole second event. If so, the only damage from it is whatever popped, and the original cause of the first event is still to be found.
+- **For:** The observed 1.2A is the top of the manual's idle range. The supply sagged rather than collapsing to zero.
+- **Against:** Something still popped and smoked, and the starved state does not explain that by itself (see F1). The estimated current of a healthy unit at 8V is only 0.5–0.6A, so a limit of 1.2A should have been enough. An extra load is the more likely reading.
 - **Test:** Stage C of the staged power-up, with the supply limit at 3A or more.
 
 ### A2. Replacement FETs Not on the Heatsink
@@ -202,12 +203,12 @@ Damage here is the usual consequence of a FET shorting gate to drain, which puts
 
 A heavy load or short on the secondary is the usual *original* cause of FET failure in car amplifiers.
 
-### D1. Secondary Rectifier Shorted or Leaky
+### D1. Secondary Rectifier Shorted, Leaky or Open
 
-- **Mechanism:** D802 and D803 are dual diodes. One shorted half shorts the secondary on alternate half cycles.
+- **Mechanism:** D802 and D803 are dual diodes. One shorted half shorts the secondary on alternate half cycles. If a whole part is open, or its joint is cracked, its ±23V rail is lost while the ±25V rail stays up, and C821 or C822 takes nearly the full rail voltage (see F1).
 - **For:** Classic companion failure to FET loss.
 - **Against:** Nothing so far; not yet tested.
-- **Test:** Phase 2, each half separately.
+- **Test:** Phase 2. In circuit the winding joins the two halves, so testing them separately means lifting the part.
 
 ### D2. Output Stage Fault Not Visible to a Short Test
 
@@ -248,14 +249,13 @@ The output transistors have only been checked for shorts in circuit. That finds 
 
 ### F1. Electrolytic Capacitor Failed With a Pop
 
-- **Mechanism:** An electrolytic given too much voltage, or reverse voltage, heats internally and vents. The candidates, most exposed first:
-  - **C821, C822 (220µF, 6.3V).** They sit between the ±25V and ±23V rails and normally see about 2V. If the ±23V rail is pulled down (a sagging current-limited supply, a heavy load, a rectifier fault) while the ±25V rail stays up, or if spikes on T901 pin 7 pump the ±25V rail high (worse with a failed snubber), they can see far more than 6.3V. D804/D805 protect them only against reverse voltage.
-  - **C934 (470µF, 6.3V)** in the DC offset detector, if a channel put DC on the OFFSET line.
-  - **C819, C820 (100µF, 16V)** on the ±14V rails, if regulator Q801 or Q802 shorted.
-  - **C155 and equivalents (33µF, 16V)** in each channel's feedback network, if that channel's output went to a rail.
+- **Mechanism:** An electrolytic given too much voltage, or reverse voltage, heats internally and vents. Checked against the schematic, the candidates are:
+  - **C821, C822 (220µF, 6.3V).** They sit between the ±25V and ±23V rails and normally see 2–3V. Two things can over-voltage them. **An open D802 (for C821) or D803 (for C822), or a cracked joint there:** simulated at 8V input, C821 sees about 12V. **A ±23V rail pulled down quickly while C802/C803 are still charged,** for example by shorting C806 to discharge it: simulated from full rails, about 13V. D804/D805 protect them only against reverse voltage.
+  - **C819, C820 (100µF, 16V)** on the ±14V rails, if regulator Q801 or Q802 shorted. Not in the second event: at 8V input the ±23V rails are only about 13V.
+  - **Unlikely: C934 and C155 (and equivalents).** The junctions of Q928 and Q929 hold C934 to about 0.6V. C155 is fed through 22.8kΩ, so no more than about 1mA can reach it.
 - **For:** The pop. The 10–20 second delay. The FETs surviving. No burned resistors found so far.
-- **Against:** A vented capacitor is normally easy to see, and no damage has been noticed yet. Look again at the tops and bases of these parts specifically.
-- **Test:** Inspect each one for a domed or split top, a lifted base seal or electrolyte residue. A failed capacitor here is usually a *victim*: find out why it saw the voltage (Stage A and Stage C rail measurements, including the difference between the ±25V and ±23V rails, which should be about 2V).
+- **Against:** A vented capacitor is normally easy to see, and no damage has been noticed yet. Look again at the tops and bases of these parts specifically. Nothing seen so far shows D802 or D803 to be open.
+- **Test:** Inspect each one for a domed or split top, a lifted base seal or electrolyte residue. A failed capacitor here is usually a *victim*: find out why it saw the voltage (D802/D803 and their joints first, then the Stage C rail measurements, including the difference between the ±25V and ±23V rails, which should be 2–3V).
 
 ### F2. Intermittent or Start-Up-Only Fault
 
@@ -279,14 +279,14 @@ The output transistors have only been checked for shorts in circuit. That finds 
 | R170… (0.1Ω emitter resistors) | D2, heavy output current in that channel |
 | R801/R802, R809/R810 | Fault on the ±25V rail |
 | Q801/Q802 area | D3 |
-| Electrolytic capacitor with a domed or split top, or residue | F1; then find why it was over-voltaged |
+| Electrolytic capacitor with a domed or split top, or residue | F1; then check D802/D803 and their joints |
 | T901 | E1, or severe overload from any group D fault |
 | L920 or the area around C905/C906 | Sustained heavy primary current: A4, B3, D1, E1 |
 
 ## Order of Work
 
-1. Answer the open questions and inspect for the smoke source (free). Look first at the electrolytic capacitors C821, C822, C934, C819, C820 and the small resistors listed above.
+1. Answer the open questions and inspect for the smoke source (free). Look first at C821 and C822, at D802 and D803 and their solder joints, and at the small resistors listed above.
 2. Power-off checks: gate network and snubbers, rectifiers, rail resistances, output stage (Phases 0–3).
-3. Powered, FETs removed: control circuit and gate waveforms (Phase 5). This clears or convicts all of group B.
-4. Back-feed the rails (Stage A). This clears or convicts D2 and D3.
+3. Back-feed the rails (Stage A). This clears or convicts D2 and D3, and shows which side of the transformer the extra load is on. It does not test D802/D803.
+4. Powered, FETs removed: control circuit and gate waveforms (Phase 5). This clears or convicts all of group B.
 5. Fit suitable FETs on the heatsink and power up through the lamp (Stages B and C). If it still draws heavily with groups A–D cleared, E1 remains.

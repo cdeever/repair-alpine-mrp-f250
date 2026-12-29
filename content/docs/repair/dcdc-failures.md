@@ -148,7 +148,7 @@ Each drain node has 10Ω + 0.01µF to ground. The resistors are 1/4W parts that 
 
 ### Diagnosis
 
-Test each diode with FETs removed:
+Test each diode with FETs removed. In circuit, the transformer winding joins the two halves of D802 and of D803, so lift the part to test each half separately. If D802 or D803 is open, check C821 and C822 too: they are 6.3V parts, and that fault puts nearly the full rail voltage on one of them.
 
 ```
 Diode Test

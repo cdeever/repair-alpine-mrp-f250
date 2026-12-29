@@ -62,7 +62,7 @@ When substituting parts, match these critical specifications:
 
 {{< hint danger >}}
 **Capacitor Discharge**
-Large filter capacitors (C905, C906 = 2200µF) can hold charge. Discharge before working.
+Large filter capacitors (C905, C906 = 2200µF) can hold charge. Discharge before working. On the secondary side, order matters. Drain the ±25V rails first through 470Ω and never short the ±23V rails; see [Discharging the Rails]({{< relref "/docs/diagnostics/test-plan" >}}#discharging-the-rails).
 {{< /hint >}}
 
 {{< hint warning >}}
