@@ -8,3 +8,7 @@ resources/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Manuals and other reference PDFs: local only, never published
+references/
+*.pdf
