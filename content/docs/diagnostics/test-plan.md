@@ -177,7 +177,7 @@ Base is on the IC920 output, emitter on the gate bus, collector on GND.
 **HIGH PRIORITY** - A shorted rectifier is a short across the transformer secondary. An open D802 or D803 puts nearly the full rail voltage on C821 or C822 (6.3V parts), which fits the pop.
 {{< /hint >}}
 
-D802 and D803 are dual diodes in three-lead packages. **In circuit, the transformer winding joins the two halves, so the meter reads both at once.** One shorted half shows, but not which one. One open half does not show at all. Lift the part to test each half; do this if anything reads oddly, or if C821 or C822 is damaged.
+D802 and D803 are dual diodes in three-lead packages. **In circuit, the transformer winding joins the two halves, so the meter reads both at once.** One shorted half shows, but not which one. One open half does not show at all. A part that is open altogether may not read OL either: other parts give the meter a path, and it then shows about 1V instead of 0.2-0.5V (calculated for D803). Lift the part to test each half; do this if anything reads oddly, or if C821 or C822 is damaged.
 
 ### D802 - FCH10A15 (Schottky, common cathode) → +23V
 ### D803 - FRH10A15 (Schottky, common anode) → -23V
@@ -382,6 +382,34 @@ Use the powered voltages from [Terminal Voltages]({{< relref "/docs/diagnostics/
 | Pin 1 above pin 2 | Thermistors TH920–TH924, D922–D925, R932–R936, R946 |
 | Pin 16 above pin 15 | Q930, R943, R944 |
 | No Vref | IC920, or a short on the 5V bus |
+
+---
+
+### Try It: Find the Fault
+
+This is a rehearsal of the whole plan, before the real session. One part is broken. Tap a step on the diagram, or choose it from the list, and read its results in the table. Then name the part and press *Repair it*.
+
+{{< lab name="bench-fault" models="circuit gatedrive bench repairs" caption="Calculated from the schematic, with one part broken. The jobs are invented, and none of the readings come from this amplifier." >}}
+**Included:** the gate networks, the snubbers, the rectifiers, both regulators and all four power amplifiers, solved together as one circuit with the FETs removed. In-circuit readings mislead here as they do on a bench, because the meter reads every part that lies between its leads. The same circuits were solved in ngspice, and agree. The gate pads come from the model in [Scope the Gate Drive](#try-it-scope-the-gate-drive).
+
+**Left out:** damage that spreads, heat, intermittent faults, bad solder joints, and the wait while capacitors charge. In a real amplifier, one failure often takes other parts with it. So one bad part found is not the end of the search.
+
+**Assumed:** typical transistors and diodes, 20kΩ from B+ to GND, 10kΩ from each 14V rail to GND, and 100µH in half of the transformer primary. So the readings of a good board are a guide to the pattern. On the real board, compare one side with the other, and one channel with the next. The voltages on the IC920 pins, except pins 9 and 10, are the manual's.
+{{< /lab >}}
+
+**A guided start.** Job 1 begins like the second event on this amplifier. That does not mean it has the same fault.
+
+1. **[Is something shorted?](#lab=bench-fault&job=1&step=0)** B+ to GND reads the same as a good board.
+2. **[Is an output transistor shorted?](#lab=bench-fault&job=1&step=5)** All four channels match. A short test can go no further than this.
+3. **[Feed the rails from the bench supply](#lab=bench-fault&job=1&step=7).** The supply reaches its 0.2A limit at only ±2.8V, so the extra load is on the amplifier side. Channel 3 gives itself away: 18mV across R370 and almost nothing on the other three. Its driver bases are 2.5V apart, and those of the other channels are 0.8V apart.
+
+Channel 3 is biased hard on. Choose its bias circuit, and press *Repair it*. The lab will also point out that some power-off checks were skipped. On the real amplifier, do them all first.
+
+**A trap to try.** In [Job 3](#lab=bench-fault&job=3&step=2), every meter check passes, and so does [the scope on bare gate pads](#lab=bench-fault&job=3&step=9). [Fit the 10nF capacitors](#lab=bench-fault&job=3&step=10), and one side turns off far too late.
+
+The other jobs have no guide. *Another job* picks one at random. In one of them, nothing is broken.
+
+**The lesson:** no single check finds everything. Power-off checks find shorted and open parts, Stage A finds bias faults, and the 10nF capacitors find weak turn-off transistors. That is why the plan has all of them.
 
 ---
 

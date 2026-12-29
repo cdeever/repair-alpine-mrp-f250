@@ -21,7 +21,7 @@
   "use strict";
   var RT = 12e3, CT = 1e-9, TOSC = 0.817 * RT * CT + 1.42e-6, PERIOD = 2 * TOSC, N = 2048, DT = PERIOD / N;
   var VT = 0.02585, ON = 2.5, TAU = 6.8e3 * 100e-6;
-  var FAULTS = ["none", "q901", "r909", "d901", "pin9", "c926"];
+  var FAULTS = ["none", "q901", "r909", "d901", "pin9", "c926", "weak"];
   var LOADS = [[0, 0], [10e-9, 0], [9e-9, 9e-9]];      // extra capacitance on the two pads of a side
 
   // Pin 4 falls from 5 V as C926 charges through R928. Without C926 there is no delay.
@@ -35,10 +35,10 @@
   }
   var DI = 1e-9 * 2, DN = 1.75, QI = 2e-13, BF = 180, BR = 5, BV = 8;
 
-  // One side over whole periods until it repeats. fault: "none", "q901", "r909", "d901", "pin9".
+  // One side over whole periods until it repeats. fault: "none", "q901", "r909", "d901", "pin9", "weak" (good junctions, no gain).
   function side(o) {
     var C = [470e-12, 5e-12, 30e-12, 20e-12 + o.load[0], 20e-12 + o.load[1]];     // pin, R905-D901, bus, pads
-    var g909 = o.fault === "r909" ? 1e-9 : 1 / 2.2, cut = o.fault === "d901", dead9 = o.fault === "pin9", noQ = o.fault === "q901";
+    var g909 = o.fault === "r909" ? 1e-9 : 1 / 2.2, cut = o.fault === "d901", dead9 = o.fault === "pin9", noQ = o.fault === "q901", bf = o.fault === "weak" ? 0.05 : BF;
     var v = [0, 0, 0, 0, 0], h = DT, high = o.vcc - 1.3, w = [];
     function source(t) {                                // the voltage that IC920's output transistor aims for
       if (dead9 || o.on <= 0) return -9;
@@ -64,9 +64,9 @@
           add(3, -1, v[3] * 1e-7, 1e-7); add(4, -1, v[4] * 1e-7, 1e-7);
           if (!noQ) {                                   // PNP: emitter 2, base 0, collector at ground
             var e = junction(v[2] - v[0], QI, 1, 0.85), c = junction(-v[0], QI, 1, 0.85), ve = v[2] - v[0];
-            var ie = e[0] * (1 + 1 / BF) - c[0], ic = e[0] - c[0] * (1 + 1 / BR);
-            f[2] += ie; J[2][2] += e[1] * (1 + 1 / BF); J[2][0] += -e[1] * (1 + 1 / BF) + c[1];
-            f[0] -= ie - ic; J[0][2] -= e[1] / BF; J[0][0] += e[1] / BF + c[1] / BR;
+            var ie = e[0] * (1 + 1 / bf) - c[0], ic = e[0] - c[0] * (1 + 1 / BR);
+            f[2] += ie; J[2][2] += e[1] * (1 + 1 / bf); J[2][0] += -e[1] * (1 + 1 / bf) + c[1];
+            f[0] -= ie - ic; J[0][2] -= e[1] / bf; J[0][0] += e[1] / bf + c[1] / BR;
             var z = junction(-ve - BV, 1e-6, 1, 0.3); add(0, 2, z[0], z[1]);
           }
           var dv = solve(J, f), big = 0;
