@@ -160,10 +160,10 @@ Damage here is the usual consequence of a FET shorting gate to drain, which puts
 
 ### B2. Turn-Off Transistor Not Working (Q901 or Q902)
 
-- **Mechanism:** These PNP transistors discharge the gates at turn-off. Without one, the gates on that side discharge through 470Ω, which takes several microseconds against a dead time of a fraction of a microsecond. Both sides conduct together for part of every cycle.
+- **Mechanism:** These PNP transistors discharge the gates at turn-off. Without one, the gates on that side discharge through 470Ω, which takes several microseconds against a dead time of about one microsecond. Both sides conduct together for part of every cycle.
 - **For:** Explains repeated FET failure. Could be the original cause as well as the second event. A DMM diode test in circuit can pass a weak or intermittently open part.
 - **Against:** Nothing so far.
-- **Test:** Phase 5.4 with a 10nF capacitor on the gate pad: look at the falling edge.
+- **Test:** Phase 5.4 with a 10nF capacitor on the gate pad: look at the falling edge. Without the capacitor, this fault does not show.
 
 ### B3. One Side Has No Drive
 
@@ -254,7 +254,7 @@ The output transistors have only been checked for shorts in circuit. That finds 
   - **C819, C820 (100µF, 16V)** on the ±14V rails, if regulator Q801 or Q802 shorted. Not in the second event: at 8V input the ±23V rails are only about 13V.
   - **Unlikely: C934 and C155 (and equivalents).** The junctions of Q928 and Q929 hold C934 to about 0.6V. C155 is fed through 22.8kΩ, so no more than about 1mA can reach it.
 - **For:** The pop. The 10–20 second delay. The FETs surviving. No burned resistors found so far.
-- **Against:** A vented capacitor is normally easy to see, and no damage has been noticed yet. Look again at the tops and bases of these parts specifically. Nothing seen so far shows D802 or D803 to be open.
+- **Against:** A vented capacitor is normally easy to see, and no damage has been noticed yet. Look again at the tops and bases of these parts specifically. **No capacitor has been found damaged, and nothing seen so far shows D802 or D803 to be open.** This is a suspicion that fits the sound, not a finding.
 - **Test:** Inspect each one for a domed or split top, a lifted base seal or electrolyte residue. A failed capacitor here is usually a *victim*: find out why it saw the voltage (D802/D803 and their joints first, then the Stage C rail measurements, including the difference between the ±25V and ±23V rails, which should be 2–3V).
 
 ### F2. Intermittent or Start-Up-Only Fault

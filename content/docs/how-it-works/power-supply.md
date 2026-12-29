@@ -89,7 +89,7 @@ The uPC494 (TL494 equivalent) generates the two alternating drive signals.
 - Pin 13 is tied to Vref, selecting push-pull (alternating) operation.
 - There is **no voltage feedback**. The error amplifiers are used only for protection (thermal, over-voltage, under-voltage).
 - Pin 4 (dead-time control) is the soft-start input: C926 (100 µF) from Vref and R928 (6.8 kΩ) to ground. It starts at 5 V at turn-on (outputs off) and decays to 0 V over a second or two.
-- Timing: R927 (12 kΩ) on pin 6 and C927 (1000 pF) on pin 5 give an oscillator near 92 kHz (1.1 / RT·CT), so **each output switches at about 46 kHz**.
+- Timing: R927 (12 kΩ) on pin 6 and C927 (1000 pF) on pin 5 give an oscillator near 90 kHz, so **each output switches at about 45 kHz** (44.5 kHz by NEC's formula, 46 kHz by the simpler 1.1 / RT·CT).
 - IC920 is powered from "REM ON+B", which is +B switched by Q920. With the remote off, the IC has no supply.
 
 **Pin Functions (voltages from manual page 12, 14.4 V, remote on, no signal):**
@@ -126,7 +126,7 @@ Each IC920 emitter output drives one pair of FET gates through the same network.
 
 **Why this matters:**
 - Q901/Q902 do **not** turn the FETs on. They only turn them off quickly.
-- Dead time between the two sides is well under a microsecond. If a PNP is open, the gates discharge through 470 Ω, which takes several microseconds, and both sides conduct at once. That shorts the transformer primary every cycle.
+- Dead time between the two sides is about a microsecond (estimated from the manual's average voltages). If a PNP is open, the gates discharge through 470 Ω, which takes several microseconds, and both sides conduct at once. [Try it in the test plan]({{< relref "/docs/diagnostics/test-plan" >}}#try-it-scope-the-gate-drive). That shorts the transformer primary every cycle.
 - An open 2.2 Ω gate resistor leaves that gate floating. These are 1/10 W parts and commonly open when the FET they feed shorts.
 - The gate high level is roughly Vcc minus 2 V: about 12 V at 14.4 V, but only about 6 V if the supply sags to 8 V.
 
@@ -232,6 +232,6 @@ D804/D805 (DAN202) with R801/R802 link the ±23V and ±25V rails. They stop C821
 
 1. **REM ON+B and Vref** – 14.4 V on IC920 pins 8/11/12, 5 V on pin 14
 2. **IC920 outputs** – square waves on pins 9 and 10, about 46 kHz, opposite phase
-3. **Gate pads (FETs removed)** – about 12 V square waves with fast falling edges
+3. **Gate pads (FETs removed)** – about 12 V square waves; with 10 nF on the pad, down to 2.5 V in about 1 µs
 4. **Rectifiers and rail loads** – diode tests, resistance from each rail to GND
 5. **Transformer** – only after everything else is proven good

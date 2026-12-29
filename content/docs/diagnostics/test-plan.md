@@ -307,11 +307,12 @@ If pin 4 does not fall to 0V, suspect C926 or R928. If pin 4 is at 0V the instan
 
 | Test Point | Expected | Actual | Pass/Fail |
 |------------|----------|--------|-----------|
-| Pin 9 | Square wave, ~46kHz | Freq: _____ | |
-| Pin 10 | Square wave, ~46kHz | Freq: _____ | |
-| Amplitude | 0V to about 12V | _____ V | |
-| Duty cycle | Just under 50% each | _____ % | |
+| Pin 9 | Square wave, about 45kHz (40–50kHz) | Freq: _____ | |
+| Pin 10 | Square wave, about 45kHz (40–50kHz) | Freq: _____ | |
+| Amplitude | 0V to about 13V | _____ V | |
+| Duty cycle | About 45% each | _____ % | |
 | Phase | Never high at the same time | Yes / No | |
+| Dead time, end of one pulse to start of the other | About 1µs (estimate) | _____ µs | |
 
 Pins 8 and 11 are tied to the supply and show steady 14.4V. They are not the outputs.
 
@@ -334,8 +335,9 @@ Then solder a 10nF capacitor from one gate pad to its source pad on each side, t
 | B (Q904/Q906) | | | None | |
 
 **Reading the result:**
-- Fast fall, a small fraction of a microsecond = Q901/Q902 working
-- Slow exponential fall lasting several microseconds = turn-off transistor on that side is not conducting
+- With the 10nF capacitor: down to 2.5V in about 1µs = Q901/Q902 working. The gate cannot fall faster than the IC pin, which R901 and C907 slow down
+- With the 10nF capacitor: about 7µs = turn-off transistor on that side is not conducting
+- **Without the capacitor, both cases look the same.** A dead Q901 or Q902 does not show, so do not skip the capacitors
 - No signal on one pad only = that pad's 2.2Ω resistor is open
 - Low amplitude on one side = R905/R906, D901/D902 or the IC output on that side
 
@@ -344,6 +346,29 @@ Remove the test capacitors afterwards.
 {{< hint info >}}
 **Stop here if any gate waveform is wrong.** Do not fit FETs until all four pads are correct.
 {{< /hint >}}
+
+### Try It: Scope the Gate Drive
+
+This is a practice run for 5.3 and 5.4. The two scope screens show what the circuit should do, calculated from the schematic. Tap a ring on the drawing to move a probe, or choose it from the lists.
+
+{{< lab name="gate-drive" models="gatedrive" caption="Calculated from the schematic values, not measured on this amplifier. Red shading marks the time when both sides are on." >}}
+**Included:** the output transistors of IC920, the resistors, C907/C908, D901/D902, Q901/Q902, and the soft start. The same circuit was solved in ngspice, and agrees. With FET gates connected, the average voltages come within 0.3V of the manual's table (6V on pin 9, 5.6V on the gate bus).
+
+**Left out:** ringing and wiring inductance, delays inside Q901 and D901, the current limit of IC920, and the effect of the drain on the gate. A real trace will have some ringing and rounder corners.
+
+**Assumed:** a dead time of 1.1µs in IC920. The data sheets do not give it for this frequency, so it was chosen to fit the manual's 6V average. It has its own slider, and it is worth measuring. A FET is counted as on above 2.5V, the highest threshold in its data sheet. With D901 or R905 open, the gate voltage depends on the reverse breakdown of Q901, taken as 8V.
+{{< /lab >}}
+
+1. **[A healthy board, FETs out](#lab=gate-drive).** Two square waves of about 12V, never high together. The gate falls below 2.5V in about 0.3µs.
+2. **[Now Q901 is dead](#lab=gate-drive&fault=1).** Nothing changes. With no capacitance on the pad, R903 pulls the gate bus down without help.
+3. **[Add the 10nF capacitors](#lab=gate-drive&fault=1&load=1).** The fault appears. The Q903 pad takes about 7.4µs to fall, and both sides are on together for 6.3µs of every cycle. With FETs fitted, that is a short across the transformer primary.
+4. **[The same test on a healthy board](#lab=gate-drive&load=1).** About 1µs, and no overlap. This is the trace to look for.
+5. **[R909 open](#lab=gate-drive&fault=2&ch2=3).** The Q903 pad is dead, and its neighbour Q905 is normal. Probing only one pad on each side would miss it.
+6. **[D901 or R905 open](#lab=gate-drive&fault=3&ch2=0).** Pin 9 is normal, but both pads on side A reach only about 5V.
+7. **[Soft start working](#lab=gate-drive&load=1&since=0.5)**, half a second after REM: the pulses are still narrow. **[C926 open](#lab=gate-drive&load=1&since=0&fault=5):** full width from the first instant.
+8. **[An 8V supply](#lab=gate-drive&load=1&vcc=8).** The gates reach less than 6V. That is why the plan uses 14.4V here.
+
+**The lesson:** the capacitors are the test. Without them, a dead turn-off transistor passes, and the new FETs are the first to find out.
 
 ---
 

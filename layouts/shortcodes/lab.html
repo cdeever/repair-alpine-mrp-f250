@@ -1,0 +1,26 @@
+{{- /* An interactive lab. Usage, with the model's assumptions as the body:
+       {{< lab name="gate-drive" models="gatedrive" caption="..." >}} assumptions {{< /lab >}} */ -}}
+{{- $page := .Page -}}
+{{- $files := slice "js/lab/core.js" -}}
+{{- range split (.Get "models") " " }}{{ $files = $files | append (printf "js/lab/models/%s.js" .) }}{{ end -}}
+{{- $files = $files | append (printf "js/lab/labs/%s.js" (.Get "name")) -}}
+{{- range $files -}}
+  {{- if not ($page.Store.Get .) -}}
+    {{- $page.Store.Set . true -}}
+    {{- $file := resources.Get . -}}
+    {{- if not $file }}{{ errorf "lab: no such file %s, in %s" . $page.File }}{{ end -}}
+    <script src="{{ ($file | fingerprint).RelPermalink }}" defer></script>
+  {{- end -}}
+{{- end }}
+{{- $worklet := "" -}}
+{{- with .Get "worklet" -}}
+  {{- $parts := slice (resources.Get (printf "js/lab/models/%s.js" .)) (resources.Get (printf "js/lab/worklets/%s.js" .)) -}}
+  {{- $worklet = (resources.Concat (printf "js/lab/%s-worklet.js" .) $parts | fingerprint).RelPermalink -}}
+{{- end }}
+<figure class="lab-figure">
+  <div class="lab" data-lab="{{ .Get "name" }}"{{ with $worklet }} data-worklet="{{ . }}"{{ end }}><noscript>This interactive lab needs JavaScript.</noscript></div>
+  {{ with .Get "caption" }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
+  <details class="lab-about"><summary>What this model includes, and what it leaves out</summary>
+  {{ .Inner | $page.RenderString (dict "display" "block") }}
+  </details>
+</figure>

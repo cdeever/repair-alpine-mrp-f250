@@ -1,0 +1,171 @@
+// Styles for the interactive labs (assets/js/lab). Copied from the audio-power-amplifiers book.
+:root {
+  --accent-color: #2563eb;
+  --accent-dark: #1d4ed8;
+  --bg-subtle: #f8fafc;
+  --bg-card: #ffffff;
+  --border-color: #e2e8f0;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --text-muted: #64748b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent-color: #60a5fa;
+    --accent-dark: #93bbfd;
+    --bg-subtle: #1a1a2e;
+    --bg-card: #1e1e2e;
+    --border-color: #334155;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --text-muted: #94a3b8;
+  }
+}
+
+.lab-figure {
+  margin: 1.5rem 0;
+
+  figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    text-align: center;
+    color: var(--text-muted);
+  }
+}
+
+.lab {
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+  padding: 12px;
+  font-size: 0.82rem;
+}
+
+.lab-canvas {
+  display: block;
+  margin: 0.75rem 0;
+}
+
+.lab-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: 0.6rem;
+}
+
+.lab-presets {
+  margin-top: 0;
+  gap: 0.5rem;
+}
+
+.lab-button {
+  border: 1px solid var(--accent-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--accent-color);
+  padding: 0.35rem 0.7rem;
+  font: inherit;
+  cursor: pointer;
+
+  &[aria-pressed="true"],
+  &.lab-play {
+    background: var(--accent-dark);
+    color: var(--bg-card);
+  }
+
+  &.lab-play { min-width: 4.5rem; }
+}
+
+.lab-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  input[type="range"] {
+    width: 130px;
+    accent-color: var(--accent-color);
+    cursor: pointer;
+  }
+
+  output {
+    min-width: 3.8rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  select {
+    font: inherit;
+    color: inherit;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0.2rem;
+  }
+}
+
+.lab .lab-readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 0.5rem;
+  margin: 0.8rem 0 0;
+
+  > div {
+    background: var(--bg-subtle);
+    border-radius: 4px;
+    padding: 0.4rem 0.6rem;
+  }
+
+  dt {
+    margin: 0;
+    font-weight: normal;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  dd {
+    margin: 0;
+    padding: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.lab-symptom {
+  margin: 0.4rem 0 0;
+  font-size: 0.95rem;
+}
+
+.lab-row[hidden] {
+  display: none;
+}
+
+.lab .lab-log {
+  margin: 0.5rem 0 0;
+  padding-left: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-note {
+  color: var(--text-muted);
+}
+
+.lab-warn {
+  margin: 0.4rem 0 0;
+  font-weight: 600;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.lab input[type="file"] {
+  font: inherit;
+  max-width: 100%;
+}
+
+.lab-about {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+}

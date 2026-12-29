@@ -50,7 +50,7 @@ This guide was developed while diagnosing a specific failure:
 
 **Diagnosis in Progress:**
 - The 8V / 1.2A reading leans towards an extra load: a healthy unit is estimated to need only 0.5–0.6A at 8V. It is not proof, because the manual allows 0.5–1.2A at idle
-- First, with the power off: inspect C821/C822, D802/D803 and their solder joints. An open D802 or D803 would over-voltage C821 or C822, which fits the pop
+- First, with the power off: inspect C821/C822, D802/D803 and their solder joints. An open D802 or D803 would over-voltage C821 or C822, which would fit the pop. This is only a suspicion: none of these parts has been found damaged
 - Next, back-feed the rails (Stage A of the test plan) to see which side of the transformer the load is on
 - Then: the gate network (R909–R912, D901/D902, Q901/Q902) and snubbers, gate waveforms with the FETs removed, and whether the replacement FETs are logic-level, insulated and on the heatsink
 - Last: the transformer
