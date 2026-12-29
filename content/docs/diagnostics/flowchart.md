@@ -1,6 +1,6 @@
 ---
 title: "Troubleshooting Flowchart"
-weight: 4
+weight: 5
 ---
 
 # Troubleshooting Flowchart

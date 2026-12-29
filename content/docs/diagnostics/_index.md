@@ -26,6 +26,9 @@ Every fault that could explain the symptoms of the current repair case, with the
 ### [Test Plan]({{< relref "/docs/diagnostics/test-plan" >}})
 Complete systematic test procedure organized by priority, based on the current failure case.
 
+### [Bench Sheet]({{< relref "/docs/diagnostics/bench-sheet" >}})
+One page to print and fill in: the power-off checks and Stage A, in order.
+
 ### [Terminal Voltages]({{< relref "/docs/diagnostics/terminal-voltages" >}})
 Reference voltage tables for all ICs and transistors under normal operating conditions.
 

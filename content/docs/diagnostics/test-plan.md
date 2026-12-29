@@ -11,6 +11,8 @@ This test plan was developed for a specific failure case but applies to general 
 **Fresh Start Approach:** This plan is structured to verify everything from scratch, setting aside previous assumptions. Let the measurements guide the diagnosis.
 {{< /hint >}}
 
+For the bench, print the one-page [Bench Sheet]({{< relref "/docs/diagnostics/bench-sheet" >}}): the power-off checks and Stage A, with blanks to fill in.
+
 ## Symptom Summary
 
 - Smoked twice (original failure + after FET replacement)

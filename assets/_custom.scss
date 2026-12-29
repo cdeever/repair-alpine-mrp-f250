@@ -202,3 +202,147 @@
 .lab .lab-control select {
   max-width: 100%;
 }
+
+// The printable bench sheet: two columns on one side of Letter or A4
+.bench-sheet {
+  font-size: 0.8rem;
+  line-height: 1.35;
+
+  p {
+    margin: 0.4rem 0;
+  }
+
+  table {
+    display: table;
+    width: 100%;
+    margin: 0 0 0.5rem;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  caption {
+    padding: 0.15rem 0;
+    font-weight: 700;
+    text-align: left;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  th,
+  td {
+    padding: 0.2rem 0.3rem !important;
+    border: 1px solid var(--gray-500, #888);
+    text-align: left;
+    overflow-wrap: break-word;
+  }
+
+  .w3 th:nth-child(1) { width: 46%; }
+  .w3 th:nth-child(2) { width: 30%; }
+  .w4 th:nth-child(1) { width: 41%; }
+  .w4 th:nth-child(2) { width: 23%; }
+  .w6 th:nth-child(1) { width: 31%; }
+  .w6 th:nth-child(2) { width: 17%; }
+  .sheet-stage .w4 th { width: auto; }
+  .sheet-stage .w4 th:nth-child(1) { width: 34%; }
+
+  .tick {
+    display: inline-block;
+    width: 0.75em;
+    height: 0.75em;
+    margin: 0 0.35em 0 0.6em;
+    border: 1px solid currentColor;
+  }
+
+  .tiny {
+    font-size: 0.92em;
+  }
+
+  .sheet-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.3rem 1rem;
+  }
+
+  .sheet-stop,
+  .sheet-stage {
+    padding: 0.3rem 0.5rem;
+    border: 2px solid currentColor;
+  }
+
+  .sheet-head {
+    margin-top: 0;
+    font-weight: 700;
+  }
+}
+
+@media screen and (min-width: 70rem) {
+  .bench-sheet .sheet-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1rem;
+  }
+}
+
+@media print {
+  body:has(.bench-sheet) {
+    background: #fff;
+    color: #000;
+
+    .book-header,
+    .book-menu,
+    .book-toc,
+    .book-footer,
+    article > *:not(.bench-sheet) {
+      display: none !important;
+    }
+
+    .container,
+    .book-page {
+      max-width: none;
+      min-width: 0;
+      margin: 0;
+      padding: 0 !important;
+    }
+  }
+
+  .bench-sheet {
+    font-size: 7.8pt;
+    line-height: 1.2;
+    color: #000;
+
+    p {
+      margin: 1.2mm 0;
+    }
+
+    .sheet-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 4mm;
+    }
+
+    table {
+      margin-bottom: 1.6mm;
+      break-inside: avoid;
+    }
+
+    tr,
+    th,
+    td {
+      background: #fff !important;
+      color: #000;
+    }
+
+    td {
+      height: 5.4mm;
+    }
+
+    th,
+    td {
+      padding: 0.3mm 1mm !important;
+      border-color: #666 !important;
+    }
+  }
+}
