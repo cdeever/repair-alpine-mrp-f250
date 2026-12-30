@@ -18,7 +18,7 @@ One page to print and fill in at the bench. It covers the power-off checks and S
 <thead><tr><th>Look at</th><th>For</th><th>Seen</th></tr></thead>
 <tbody>
 <tr><td>C821, C822, then C934, C819, C820</td><td>domed top, residue</td><td class="blank"></td></tr>
-<tr><td>Joints: D802, D803, T901; Q903 gate pad</td><td>cracks; debris</td><td class="blank"></td></tr>
+<tr><td>Joints: D802, D803, T901; Q903 gate pad; <strong>Q902 body</strong></td><td>cracks; debris; pits</td><td class="blank"></td></tr>
 <tr><td>R909–R912, R915, R916, R901–R906</td><td>cracks, burns</td><td class="blank"></td></tr>
 <tr><td><strong>R270 joints (CH2)</strong>; R168, R169, R179, all CH</td><td>rework; discolored</td><td class="blank"></td></tr>
 </tbody></table>

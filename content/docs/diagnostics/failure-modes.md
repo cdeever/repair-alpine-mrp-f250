@@ -46,7 +46,8 @@ From close-up photos of both sides of the board, with the FETs removed. These ar
 
 | Seen | Why it matters | Mode |
 |------|----------------|------|
-| Solder bead between the Q903 gate copper and the ground copper beside it, and bright specks (solder or flux) between its gate and drain pads | Could short the gate to ground or to the drain. Q903 is on the side that failed | A5 |
+| Rough, pitted patch on the body of Q902 (side B turn-off transistor), with part of its marking worn away. Q901 is smooth and fully marked. The body is otherwise whole | Surface damage, possibly from hot solder while the FETs were being removed, or a small vent from a failure inside. Photos cannot tell which. **Suspect until tested** | B2, B3 |
+| Solder bead between the Q903 gate copper and the ground copper beside it, and bright specks (solder or flux) between its gate and drain pads. **Bead since removed**; probably left from removing the FETs | Could have shorted the gate to ground or to the drain. Confirm with a meter that nothing is still bridged | A5 |
 | T901 primary joints dull, with browned flux. Pin 1 (side A) is the worst, and pin 2 may have a crack | A poor joint here carries the full primary current | A5 |
 | Flux around all three R270 joints; channel 1 is clean | Possible earlier repair on channel 2 | D2 |
 | Solder spike on the ground strip, pointing at a fuse terminal | Close to a B+ short, not touching | — |
@@ -221,14 +222,14 @@ Damage here is the usual consequence of a FET shorting gate to drain, which puts
 ### B2. Turn-Off Transistor Not Working (Q901 or Q902)
 
 - **Mechanism:** These PNP transistors discharge the gates at turn-off. Without one, the gates on that side discharge through 470Ω, which takes several microseconds against a dead time of about one microsecond. Both sides conduct together for part of every cycle.
-- **For:** Explains repeated FET failure. Could be the original cause as well as the second event. A DMM diode test in circuit can pass a weak or intermittently open part.
-- **Against:** Nothing so far.
+- **For:** Explains repeated FET failure. Could be the original cause as well as the second event. A DMM diode test in circuit can pass a weak or intermittently open part. Q902 has surface damage on its body (see [What the Photos Show](#what-the-photos-show)).
+- **Against:** The mark on Q902 may only be from solder. Neither part has been tested since.
 - **Test:** Phase 5.4 with a 10nF capacitor on the gate pad: look at the falling edge. Without the capacitor, this fault does not show.
 
 ### B3. One Side Has No Drive
 
 - **Mechanism:** Open D901/D902 or R905/R906, a turn-off transistor shorted emitter to collector, or a dead IC920 output. Only one side switches, the core is magnetized in one direction only, and it saturates. Current in the working side becomes very large.
-- **For:** Both originally shorted FETs were on the same side. With one side not driving, the FETs that fail are on the side that is still switching.
+- **For:** Both originally shorted FETs were on the same side. With one side not driving, the FETs that fail are on the side that is still switching. If the marked Q902 is shorted emitter to collector, side B has no drive, which fits side A failing.
 - **Against:** "IC920 produces pulses" argues against a dead IC output, but only if both pins 9 and 10 were checked.
 - **Test:** Phase 5.3 and 5.4: equal amplitude on all four gate pads.
 

@@ -54,7 +54,7 @@ This guide was developed while diagnosing a specific failure:
 - Next, back-feed the rails (Stage A of the test plan) to see which side of the transformer the load is on
 - Then: the gate network (R909–R912, D901/D902, Q901/Q902) and snubbers, and gate waveforms with the FETs removed. The replacement FETs (FDPF041N06BL1) are insulated but not logic-level, so they need a supply that does not sag
 - Uncertain: the side A FETs (Q903, Q905) may have run hotter in the second event, which would point at the side A gate drive
-- Photos show solder debris at the Q903 gate, poor joints on the T901 primary, and possible earlier rework at R270 (channel 2). Inspect these closely
+- Photos show surface damage on Q902 (side B turn-off transistor), possibly from solder; it needs testing. They also show poor joints on the T901 primary and possible earlier rework at R270 (channel 2). A solder bead at the Q903 gate has been removed; confirm with a meter
 - Last: the transformer
 - See [Possible Failure Modes]({{< relref "/docs/diagnostics/failure-modes" >}}) for the full list of candidates
 - See the [Test Plan]({{< relref "/docs/diagnostics/test-plan" >}})

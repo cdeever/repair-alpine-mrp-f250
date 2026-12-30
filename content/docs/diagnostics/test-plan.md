@@ -84,7 +84,7 @@ To confirm before use: note the exact model number, the per-channel current rati
 | C934 (470µF 6.3V) | If in doubt | Its top looked uneven in a blurred photo. Remove it if it is domed or leaking |
 | R909–R912, R905, R906, D901, D902 | Only if a reading is wrong | They can be measured in place once the FETs are out |
 | C901, C902 (0.01µF) | Only if they look shorted | In place, check only for a short. To measure the value, lift one end |
-| Q901, Q902 | Only if a reading is doubtful | The 10nF test in step 5.4 is the better test, and needs them fitted |
+| Q901, Q902 | Replace as a pair, **after measuring** | Q902's body is marked (see [step 1.2](#12-q901-q902---2sb1132-pnp-turn-off-transistors)). Record its readings in place first, because they are evidence. Then run the 10nF test in step 5.4 with the parts fitted |
 | R270 (and R170, R370, R470) | No | Measure in place. See [step 3.2](#32-channel-2-inspect-r270-closely) |
 | Q161, Q162 and the other output transistors | Only on a suspect channel | Remove them only on a channel that differs from the others in Phase 3.1 or Stage A |
 | T901, L920, IC920, op-amps, Q801, Q802 | No | Test in place. Remove one only when the tests point at it |
@@ -111,7 +111,8 @@ Examine the entire board carefully under good lighting (magnification helps).
 | Vented, domed or leaking small electrolytics (the pop) | C821, C822 (6.3V, near the rectifiers) first; then C819, C820 | |
 | Physical damage to FET pads | Q903-Q906 locations | |
 | Solder bridges | IC920, FET pads | |
-| Solder debris at the Q903 gate | Gap between the gate copper and the ground copper beside it, and between the gate and drain pads | Photo: bead and bright specks. Clean, then re-check |
+| Solder debris at the Q903 gate | Gap between the gate copper and the ground copper beside it, and between the gate and drain pads | Photo: bead and bright specks. Bead since removed. Clean, then check with a meter: gate to GND about 470Ω, gate to drain not near 0Ω |
+| Q902 body (beside D902) | Rough, pitted patch; compare with Q901 | Photo: surface damage, possibly from solder. Needs testing: [step 1.2](#12-q901-q902---2sb1132-pnp-turn-off-transistors) |
 | T901 primary joints | The three large joints beside TH920. Pin 1 (side A) is the worst | Photo: dull, browned flux; possible crack at pin 2. Reflow |
 | Solder spike by the fuse holder | Ground strip at the board edge, pointing at a fuse terminal | Photo: close, not touching. Trim |
 | Residue across the TH920 traces | Beside T901 | Photo: clean off |
@@ -174,6 +175,15 @@ Measure each gate resistor from the FET gate pad to the gate bus, so the reading
 ### 1.2 Q901, Q902 - 2SB1132 (PNP) Turn-Off Transistors
 
 Base is on the IC920 output, emitter on the gate bus, collector on GND.
+
+**Q902 is suspect.** Photos show a rough, pitted patch on its body, possibly from hot solder. Test it before removing it, and compare every reading with Q901:
+
+| Q902 emitter to GND (ohms) | Meaning |
+|------|---------|
+| About 470Ω, same as Q901 | Not shorted. It could still be open or weak, so do the diode tests below and step 5.4 |
+| Near 0Ω | The side B gate bus is shorted to ground, most likely by Q902. Side B had no drive |
+
+A pass on the meter does not clear it. Replace Q901 and Q902 together once the readings are recorded.
 
 | Test | Red Lead | Black Lead | Expected | Actual | Pass/Fail |
 |------|----------|------------|----------|--------|-----------|
