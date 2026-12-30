@@ -82,12 +82,14 @@ All three insulated parts are rated 60V, like the original. None of them has bee
 - Its gate charge is lower, so it is easier to drive.
 - It was listed in full production in December 2026.
 - It is not strictly logic-level: there is no figure at 4.5V.
-- **Availability is the catch.** No stock was found at a major US distributor in December 2026. Buy only from an authorized distributor, because counterfeit power FETs are common on marketplace sites.
+- **Availability:** DigiKey (part 785-1824-ND) listed it as active with 1,000 in stock in December 2026, but with a 52-week factory lead time. Buy only from an authorized distributor, because counterfeit power FETs are common on marketplace sites.
+- **Quantity:** four, or eight to have a spare set. Ask for one lot, because the FETs work in parallel pairs.
+- It is rated for a little less heat than the FDPF041N06BL1: 30W and 150°C, against 44W and 175°C. Use fresh thermal compound and clamp it firmly.
 - **Check for the "F".** The AOT66616L has a live metal tab and needs an insulator.
 
 #### Is the Existing Set OK?
 
-**The type is suitable. This particular set is now suspect.** Two of the four may have run hot in the second event ([details]({{< relref "/docs/diagnostics/failure-modes" >}}#side-a-may-have-run-hotter)), and that cannot be ruled out. Plan on a new set of four for the final power-up: AOTF66616L, or fresh FDPF041N06BL1 if that cannot be found. **Order them after the fault is found.** Keep the old four as spares, marked as suspect.
+**The type is suitable. This particular set is now suspect.** Two of the four may have run hot in the second event ([details]({{< relref "/docs/diagnostics/failure-modes" >}}#side-a-may-have-run-hotter)), and that cannot be ruled out. Plan on a new set of four for the final power-up: AOTF66616L, or fresh FDPF041N06BL1 if that cannot be found. **Order them now**, because the factory lead time is a year if the stock sells out, **but do not fit them until the fault is found** and the gate waveforms pass Phase 5. Keep the old four as spares, marked as suspect.
 
 Why the type is suitable:
 
