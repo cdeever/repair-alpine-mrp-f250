@@ -115,7 +115,7 @@ Test (Diode Mode):
 
 | Original | Possible Substitutes |
 |----------|---------------------|
-| 2SK3662 | Logic-level (4V drive), 60V, ≥35A, insulated package preferred. FDPF041N06BL1 is insulated and usable at normal supply voltage, but it is a standard-threshold part (2–4V). IRFZ44N and FQP50N06 are standard-threshold parts with live tabs: not recommended |
+| 2SK3662 | Logic-level (4V drive), 60V, ≥35A, insulated package preferred. FDPF041N06BL1 is insulated and usable at normal supply voltage, but it is a standard-threshold part (2–4V). AOTF66616L is the better choice for a new set: see [Acceptable Substitutes]({{< relref "/docs/repair/dcdc-failures" >}}#acceptable-substitutes). IRFZ44N and FQP50N06 are standard-threshold parts with live tabs: not recommended |
 | 2SC5100 | 2SC3281, MJE15032 |
 | 2SA1908 | 2SA1302, MJE15033 |
 | 2SC2235 | 2SC1815 (lower power) |

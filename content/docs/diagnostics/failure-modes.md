@@ -171,7 +171,7 @@ These need no further fault on the board. Rule them out first because they cost 
 - **Mechanism:** The original 2SK3662 is a logic-level part. A standard-threshold part has no guaranteed on-resistance with 6V of gate drive. Counterfeit parts may have far higher on-resistance or gate charge than marked.
 - **For:** At the 8V of the second event, the gates saw only about 6V.
 - **Against:** At a full 14.4V the gate drive is about 12V, enough for most parts, so this alone would not explain a failure on a stiff supply. Even at 6V, a typical part should carry the 1.2A that the supply allowed. The gate charge is lower than the original's (53nC typical against about 91nC), so the drive circuit is not overloaded. The parts came from an authorized distributor, so counterfeits are very unlikely.
-- **Test:** None needed. The FETs can be used again if they pass a bench test, with at least 11V at the amplifier's terminals.
+- **Test:** None needed. The FETs can be used again if they pass a bench test, with at least 11V at the amplifier's terminals. See [why, and which part to buy instead]({{< relref "/docs/repair/dcdc-failures" >}}#acceptable-substitutes).
 
 ### A4. Uninsulated Tabs on the Heatsink
 

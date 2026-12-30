@@ -511,7 +511,7 @@ This needs a dual (±) bench supply (see "Bench Supply for This Repair" above), 
 ### Stage B: Fit the FETs
 
 - [ ] FETs are known good. The set that went through the second smoke event is suspect even though none shorted; re-test or replace
-- [ ] FETs are 60V or more. Logic-level (4V drive) is preferred. The FDPF041N06BL1 is not logic-level, so use it only with at least 11V at the amplifier's terminals
+- [ ] FETs are 60V or more. Logic-level (4V drive) is preferred. The FDPF041N06BL1 is not logic-level, but it is OK to use with at least 11V at the amplifier's terminals. See [the conditions and the recommended replacement]({{< relref "/docs/repair/dcdc-failures" >}}#acceptable-substitutes)
 - [ ] FET footprints cleaned, no solder debris around the gate pads
 - [ ] If the package has a metal tab, an insulator is fitted under each one
 - [ ] FETs clamped to the heatsink

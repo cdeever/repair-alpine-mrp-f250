@@ -67,11 +67,40 @@ Values from Toshiba datasheet summaries; confirm against the datasheet before ch
 
 ### Acceptable Substitutes
 
-| Part Number | Manufacturer | Notes |
-|-------------|--------------|-------|
-| FDPF041N06BL1 | onsemi | **Usable, with care:** insulated TO-220F package, 60V, 77A, 53nC typical gate charge. Standard threshold (2–4V), **not logic-level**; on-resistance is specified only at 10V drive ([onsemi datasheet](https://www.onsemi.com/pdf/datasheet/fdpf041n06bl1-f154-d.pdf)). Keep at least 11V at the amplifier's terminals |
-| IRFZ44N | Various | **Not recommended:** standard threshold (2-4V), live metal tab |
-| FQP50N06 | Fairchild | **Not recommended:** standard threshold (2-4V), live metal tab |
+| Part | On-resistance guaranteed at | Threshold | Gate charge at 10V (typical) | Package | Verdict |
+|------|-----------------------------|-----------|------------------------------|---------|---------|
+| onsemi FDPF041N06BL1-F154 ([datasheet](https://www.onsemi.com/pdf/datasheet/fdpf041n06bl1-f154-d.pdf)) | 10V (4.1mΩ) | 2–4V | 53nC | Insulated | **The set in hand. OK to use**, see below |
+| AOS AOTF66616L ([datasheet](https://www.aosmd.com/sites/default/files/res/datasheets/AOTF66616L.pdf)) | 6V (4.7mΩ) and 10V (3.3mΩ) | 2.4–3.4V | 42.5nC | Insulated | **Recommended if buying another set** |
+| AOS AOTF2610L ([datasheet](https://www.aosmd.com/sites/default/files/res/datasheets/AOTF2610L.pdf)) | 4.5V (13.5mΩ) and 10V (10.7mΩ) | 1.4–2.5V | 20.6nC | Insulated | True logic-level, but marked obsolete by its maker, and 25A at 100°C leaves less heat margin |
+| IRFZ44N, FQP50N06 | 10V | 2–4V | — | **Live metal tab** | Not recommended |
+
+All three insulated parts are rated 60V, like the original. None of them has been tested in this amplifier beyond the second smoke event, which used the FDPF041N06BL1.
+
+#### Recommended Replacement: AOTF66616L
+
+- **Its on-resistance is guaranteed at 6V.** That is about what the gates get when the supply sags to 8V. The set in hand is guaranteed only at 10V.
+- Its gate charge is lower, so it is easier to drive.
+- It was listed in full production in December 2026.
+- It is not strictly logic-level: there is no figure at 4.5V.
+- **Availability is the catch.** No stock was found at a major US distributor in December 2026. Buy only from an authorized distributor, because counterfeit power FETs are common on marketplace sites.
+- **Check for the "F".** The AOT66616L has a live metal tab and needs an insulator.
+
+#### Why It Is OK to Proceed With the Existing Set
+
+- **The gates get enough voltage in normal use.** At 14.4V they see about 12V, above the 10V where the on-resistance is guaranteed. Low voltage in a car is mostly brief, during cranking.
+- **They are stronger than the originals** where it counts: 60V as before, 77A against 35A, and 3.5mΩ against 9.4mΩ typical.
+- **They are easier to drive:** 53nC against about 91nC.
+- **The packages are all plastic,** so no insulators are needed.
+- **They probably did not cause the smoke.** They were not shorted afterwards, and a typical part should carry the 1.2A that the supply allowed, even with 6V on the gate.
+- **New FETs would not fix the fault.** Whatever smoked could damage a new set too.
+
+This holds only if:
+
+- [ ] All four pass a bench test: gate to source and gate to drain open both ways, and only the body diode from drain to source with the gate shorted to the source
+- [ ] They did not get very hot in the second event. A FET can be weakened without being shorted
+- [ ] The amplifier's terminals stay above 11V, and the supply is never left in current limit
+
+If any of these fails, replace all four together. In every case, fit FETs only after the fault is found and the gate waveforms pass Phase 5 of the [Test Plan]({{< relref "/docs/diagnostics/test-plan" >}}).
 
 {{< hint warning >}}
 **Critical: Gate Threshold Voltage**
