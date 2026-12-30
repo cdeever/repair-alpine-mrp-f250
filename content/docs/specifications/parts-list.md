@@ -151,7 +151,7 @@ Key components commonly needed for repairs. For the complete parts list, refer t
 
 ## Common Repair Kits
 
-Based on typical failures, consider stocking:
+Based on typical failures, consider stocking the parts below. For what to buy for this repair, and substitutes, see the [Replacement BOM]({{< relref "/docs/specifications/replacement-bom" >}}).
 
 ### DC/DC Converter Kit
 - Q903-Q906: 2SK3662 × 4

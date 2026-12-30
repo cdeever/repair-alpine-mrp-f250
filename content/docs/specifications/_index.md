@@ -37,3 +37,6 @@ Detailed electrical parameters and performance specifications.
 
 ### [Parts List]({{< relref "/docs/specifications/parts-list" >}})
 Complete parts list with Alpine part numbers.
+
+### [Replacement BOM]({{< relref "/docs/specifications/replacement-bom" >}})
+What to buy for this repair, with substitutes.
