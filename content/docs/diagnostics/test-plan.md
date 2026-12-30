@@ -78,14 +78,17 @@ To confirm before use: note the exact model number, the per-channel current rati
 | Part | Remove? | When and why |
 |------|---------|--------------|
 | Q903–Q906 (FETs) | **Yes, always** | They stay out for Phases 0–5 and Stage A. Test them on the bench: gate to source and gate to drain open both ways, and with the gate shorted to the source, only the body diode from drain to source |
-| C821, C822 (220µF 6.3V) | **Recommended** | Main suspects for the pop, and they can vent at the base, where it does not show. Check the base, capacitance and ESR. Refit or replace them before applying any power, including Stage A |
+| C821, C822 (220µF 6.3V) | **Recommended** | Main suspects for the pop, and they can vent at the base, where it does not show. Check the base, then measure capacitance and ESR with the part off the board. Refit or replace them before applying any power, including Stage A |
 | D802, D803 (rectifiers) | If in doubt | An in-circuit test cannot show one open half. Lift them if Phase 2 reads oddly, or if C821 or C822 is damaged. Remove the heatsink screw first, so the leads are not strained. Refit before Stage C |
 | C934 (470µF 6.3V) | If in doubt | Its top looked uneven in a blurred photo. Remove it if it is domed or leaking |
-| R909–R912, R905, R906, C901, C902, D901, D902 | Only if a reading is wrong | They can be measured in place once the FETs are out |
+| R909–R912, R905, R906, D901, D902 | Only if a reading is wrong | They can be measured in place once the FETs are out |
+| C901, C902 (0.01µF) | Only if they look shorted | In place, check only for a short. To measure the value, lift one end |
 | Q901, Q902 | Only if a reading is doubtful | The 10nF test in step 5.4 is the better test, and needs them fitted |
 | R270 (and R170, R370, R470) | No | Measure in place. See [step 3.2](#32-channel-2-inspect-r270-closely) |
 | Q161, Q162 and the other output transistors | Only on a suspect channel | Remove them only on a channel that differs from the others in Phase 3.1 or Stage A |
 | T901, L920, IC920, op-amps, Q801, Q802 | No | Test in place. Remove one only when the tests point at it |
+
+**Capacitors in circuit:** capacitance readings are not valid, because the meter also measures everything connected in parallel. ESR readings can also be wrong: a good capacitor in parallel hides a bad one. For example, C821 has C802 and C806 in series across it, about 180µF, so it can read close to normal even when it is open. In circuit, trust only a dead short, and lift the part to confirm it. Discharge every capacitor before connecting a meter.
 
 Photograph each part before lifting it, and mark the polarity of capacitors and diodes. **Everything except the FETs must be back in place before Phase 5.**
 
