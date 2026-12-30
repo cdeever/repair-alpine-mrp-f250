@@ -53,6 +53,7 @@ This guide was developed while diagnosing a specific failure:
 - First, with the power off: inspect C821/C822, D802/D803 and their solder joints. An open D802 or D803 would over-voltage C821 or C822, which would fit the pop. This is only a suspicion: none of these parts has been found damaged
 - Next, back-feed the rails (Stage A of the test plan) to see which side of the transformer the load is on
 - Then: the gate network (R909–R912, D901/D902, Q901/Q902) and snubbers, and gate waveforms with the FETs removed. The replacement FETs (FDPF041N06BL1) are insulated but not logic-level, so they need a supply that does not sag
+- Uncertain: the side A FETs (Q903, Q905) may have run hotter in the second event, which would point at the side A gate drive
 - Photos show solder debris at the Q903 gate, poor joints on the T901 primary, and possible earlier rework at R270 (channel 2). Inspect these closely
 - Last: the transformer
 - See [Possible Failure Modes]({{< relref "/docs/diagnostics/failure-modes" >}}) for the full list of candidates

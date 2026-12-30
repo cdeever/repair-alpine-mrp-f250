@@ -21,6 +21,7 @@ For the bench, print the one-page [Bench Sheet]({{< relref "/docs/diagnostics/be
 - IC920 (PWM controller) reported producing pulses
 - With FETs installed: bench supply set to 12V stayed in current limit at about 8V while the limit was raised step by step to about 1.2A; it never reached 12V
 - The replacement FETs were not shorted after the second event, so the smoke probably came from another part
+- Uncertain: in the second event, the side A FETs (Q903, Q905) may have run hotter than side B ([what that points to]({{< relref "/docs/diagnostics/failure-modes" >}}#side-a-may-have-run-hotter))
 - Second event timeline: a few minutes at about 8V with nothing warm; powered down; on powering up again, a pop and smoke after 10–20 seconds
 - Output transistors checked in circuit for shorts only (none found); not tested out of circuit or under voltage
 - B+ to GND resistance unstable (rises then falls)
@@ -494,7 +495,7 @@ This needs a dual (±) bench supply (see "Bench Supply for This Repair" above), 
 
 1. Leave the power terminals disconnected.
 2. Connect the dual supply to +23V (C806 positive), -23V (C807 negative) and GND.
-3. Set the current limit to 0.2A per rail. The ±25V rails are fed through D804/D805, which are small signal diodes, and a 0.5A fault could destroy them. Raise the limit only if R801 and R802 show normal voltage. Raise both rails together from 0V to ±20V (or as high as the supplies allow), watching the current as the voltage rises. A current that climbs steeply with voltage means something is breaking down or a channel is conducting.
+3. Start the thermal camera recording, if there is one. Set the current limit to 0.2A per rail. The ±25V rails are fed through D804/D805, which are small signal diodes, and a 0.5A fault could destroy them. Raise the limit only if R801 and R802 show normal voltage. Raise both rails together from 0V to ±20V (or as high as the supplies allow), watching the current as the voltage rises. A current that climbs steeply with voltage means something is breaking down or a channel is conducting.
 4. At the end, turn both rails down together over several seconds, then follow [Discharging the Rails](#discharging-the-rails).
 
 | Check | Expected | Actual | Pass/Fail |
@@ -510,7 +511,7 @@ This needs a dual (±) bench supply (see "Bench Supply for This Repair" above), 
 
 ### Stage B: Fit the FETs
 
-- [ ] FETs are known good. The set that went through the second smoke event is suspect even though none shorted; re-test or replace
+- [ ] FETs are known good. The set that went through the second smoke event is suspect: none shorted, but two may have run hot. Plan on a new set of four
 - [ ] FETs are 60V or more. Logic-level (4V drive) is preferred. The FDPF041N06BL1 is not logic-level, but it is OK to use with at least 11V at the amplifier's terminals. See [the conditions and the recommended replacement]({{< relref "/docs/repair/dcdc-failures" >}}#acceptable-substitutes)
 - [ ] FET footprints cleaned, no solder debris around the gate pads
 - [ ] If the package has a metal tab, an insulator is fitted under each one
@@ -525,6 +526,7 @@ This needs a dual (±) bench supply (see "Bench Supply for This Repair" above), 
 
 | Step | Action | Expected | Stop if |
 |------|--------|----------|---------|
+| 0 | Start the thermal camera recording, with all four FETs in view | Side A and side B warm equally | One side clearly hotter |
 | 1 | Apply B+ with REM open | No current, bulb dark, all gates 0V | Any measurable current |
 | 2 | Connect REM | Bulb may flash once, then stay dark or barely glow | Bulb stays bright |
 | 3 | Wait 3 seconds | Current settles between 0.5 and 1.2A | Current above 1.5A or still climbing |

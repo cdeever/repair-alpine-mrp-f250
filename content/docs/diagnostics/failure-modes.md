@@ -21,6 +21,7 @@ The ratings are judgement based on the schematic and the symptoms, not measureme
 | 4a | Second event, first power-up: a few minutes at about 8V while the limit was raised and parts were checked for heat. Nothing got hot. Powered down | Certain |
 | 4c | Whether the power LED was lit during the second event | Not remembered. Note it during the next power-up |
 | 4b | Second event, second power-up: a **pop** and smoke 10–20 seconds after switching back on | Certain |
+| 4d | Second event: on a thermal camera that was still being set up, the replacement FETs in the **side A** positions (Q903, Q905) may have looked hotter than side B (Q904, Q906). See [Side A May Have Run Hotter](#side-a-may-have-run-hotter) | **Uncertain**, from memory. No temperatures recorded, and not known whether it was before or after the pop |
 | 5 | No visible damage on the PCB. Close-up photos show no burned part, but they do show solder debris and rework: see [What the Photos Show](#what-the-photos-show) | As inspected so far. Some photos are blurred |
 | 5a | The replacement FETs are onsemi FDPF041N06BL1-F154, in all-plastic packages | Certain |
 | 6 | IC920 produces pulses | Reported; test point not recorded |
@@ -70,6 +71,22 @@ What this does and does not tell us:
 - **The other side survived.** That is expected in most scenarios, because once one side shorts the supply collapses or a fuse opens. It is not strong evidence that the surviving side was healthy.
 - **It slightly favours a one-sided fault** (B3: the other side not driving, so the working side carries the saturation current; or a turn-off or gate fault on the failed side) over a symmetrical one, but not decisively.
 - **Practical use:** the side A gate parts took the gate-to-drain short and are the first parts to check: R909 and R911 (2.2Ω), R905, D901, Q901, and the IC920 output that feeds them. Also check snubber R915/C901 on that drain node. Then compare side A's gate waveforms against side B's in Phase 5.4; side B is the reference, but if side B has no drive at all, that is the original cause.
+
+## Side A May Have Run Hotter
+
+In the second event, the replacement FETs at Q903 and Q905 may have been hotter than the other pair (observation 4d). The original FETs shorted in the same two positions. A healthy push-pull converter heats both sides about equally, so **if the observation is right, it points at the board on side A, not at the FETs**. It is a memory of a brief look, so use it to set the order of the checks, not to rule anything out.
+
+| Check, in this order | Why it could heat only side A | Test |
+|----------------------|-------------------------------|------|
+| Solder debris at the Q903 gate | Upsets that gate's drive | Clean, then gate pad to GND about 470Ω |
+| R909, R911 open | That gate floats and its FET sits partly on | Phase 1.1: 2.2Ω each |
+| Q901 weak or open (B2) | Side A turns off late, so both sides conduct together | Step 5.4 with the 10nF capacitors. A meter can miss it |
+| Side B not switching (B3): R906, D902, Q902, IC920 pin 10 | Side A does all the work, and the core can saturate | Step 5.4: compare all four gate pads |
+| T901 pin 1 joint | A poor joint makes its own heat close by | Inspect and reflow |
+
+An extra load on the rails would normally heat both sides. Stage A is still needed, because it settles that question.
+
+**Next time,** have the thermal camera recording before power is applied in Stages A and C. Judge by the plastic bodies: bare metal and shiny solder read falsely cool.
 
 ## Two Events, Possibly Two Causes
 
@@ -121,7 +138,7 @@ The new FETs were not shorted afterwards. What follows from that:
 - **The current limit probably saved them.** With only about 1.2A available, almost no fault can destroy a 35A FET quickly. Survival therefore does not clear the gate drive, the transformer or the loads.
 - **The smoke most likely came from something other than a FET.** A FET that gets hot enough to smoke usually fails shorted. That shifts attention to small resistors and to the transformer: the snubber resistors (C1), the 2.2Ω resistors in the output stages (D2), the rail resistors R801/R802/R809/R810, and T901 itself (E1). Finding the smoke source is now the most valuable single step.
 - **It argues against a FET sitting in partial conduction for long** (A2, A3, B1), since that normally ends in a shorted FET, though a short run on a limited supply could stop short of that.
-- **The fitted FETs are not proven good.** "Not shorted" is the only test they have passed. If they ran hot, treat them as suspect: check gate to source is open circuit both ways and that the body diode reads normally, and replace them if there is any doubt before the final power-up.
+- **The fitted FETs are not proven good.** "Not shorted" is the only test they have passed. Two of them may have run hot (observation 4d), so treat the set as suspect and plan on a new set for the final power-up. If they are used for any test: check gate to source is open circuit both ways and that the body diode reads normally, and replace them if there is any doubt before the final power-up.
 
 ## Summary
 
@@ -171,7 +188,7 @@ These need no further fault on the board. Rule them out first because they cost 
 - **Mechanism:** The original 2SK3662 is a logic-level part. A standard-threshold part has no guaranteed on-resistance with 6V of gate drive. Counterfeit parts may have far higher on-resistance or gate charge than marked.
 - **For:** At the 8V of the second event, the gates saw only about 6V.
 - **Against:** At a full 14.4V the gate drive is about 12V, enough for most parts, so this alone would not explain a failure on a stiff supply. Even at 6V, a typical part should carry the 1.2A that the supply allowed. The gate charge is lower than the original's (53nC typical against about 91nC), so the drive circuit is not overloaded. The parts came from an authorized distributor, so counterfeits are very unlikely.
-- **Test:** None needed. The FETs can be used again if they pass a bench test, with at least 11V at the amplifier's terminals. See [why, and which part to buy instead]({{< relref "/docs/repair/dcdc-failures" >}}#acceptable-substitutes).
+- **Test:** None needed. This type of FET is OK to use with at least 11V at the amplifier's terminals. This particular set may have run hot (observation 4d), so plan on a new set. See [why, and which part to buy instead]({{< relref "/docs/repair/dcdc-failures" >}}#acceptable-substitutes).
 
 ### A4. Uninsulated Tabs on the Heatsink
 
