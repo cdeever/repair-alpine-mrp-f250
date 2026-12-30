@@ -21,7 +21,8 @@ The ratings are judgement based on the schematic and the symptoms, not measureme
 | 4a | Second event, first power-up: a few minutes at about 8V while the limit was raised and parts were checked for heat. Nothing got hot. Powered down | Certain |
 | 4c | Whether the power LED was lit during the second event | Not remembered. Note it during the next power-up |
 | 4b | Second event, second power-up: a **pop** and smoke 10–20 seconds after switching back on | Certain |
-| 5 | No visible damage on the PCB | As inspected so far |
+| 5 | No visible damage on the PCB. Close-up photos show no burned part, but they do show solder debris and rework: see [What the Photos Show](#what-the-photos-show) | As inspected so far. Some photos are blurred |
+| 5a | The replacement FETs are onsemi FDPF041N06BL1-F154, in all-plastic packages | Certain |
 | 6 | IC920 produces pulses | Reported; test point not recorded |
 | 7 | Output transistors show no shorts in circuit | Short test only. **Not tested out of circuit, not tested under voltage** |
 | 8 | B+ to GND resistance rises, then falls | Not conclusive; capacitors charging and semiconductor junctions both affect this reading |
@@ -31,12 +32,27 @@ The ratings are judgement based on the schematic and the symptoms, not measureme
 | Question | Why it matters |
 |----------|----------------|
 | Which part smoked in each event? | The single most useful fact. See "If You Can Find What Smoked" below |
-| Which FETs were fitted as replacements? | Threshold voltage, package insulation, genuine or not |
+| Was R270 (channel 2) resoldered during this repair, or before it? | If before, channel 2 has a history and may be the original fault |
 | Were they clamped to the heatsink for the second event? | A TO-220 in free air overheats at a few watts |
 | Where did the pop come from? Is any electrolytic capacitor bulged, split or leaking? | A pop usually means a capacitor |
 | What was the bench supply current limit at the end? | The amplifier idles at 0.5–1.2A when healthy |
 | Was any current drawn with the FETs removed? | Separates converter faults from everything else |
 | What was connected when it first failed? | A shorted speaker lead or wrong load points at the output stage as the origin |
+
+## What the Photos Show
+
+From close-up photos of both sides of the board, with the FETs removed. These are things to check, not confirmed faults.
+
+| Seen | Why it matters | Mode |
+|------|----------------|------|
+| Solder bead between the Q903 gate copper and the ground copper beside it, and bright specks (solder or flux) between its gate and drain pads | Could short the gate to ground or to the drain. Q903 is on the side that failed | A5 |
+| T901 primary joints dull, with browned flux. Pin 1 (side A) is the worst, and pin 2 may have a crack | A poor joint here carries the full primary current | A5 |
+| Flux around all three R270 joints; channel 1 is clean | Possible earlier repair on channel 2 | D2 |
+| Solder spike on the ground strip, pointing at a fuse terminal | Close to a B+ short, not touching | — |
+| C934 top looks uneven | May be normal scoring, or a bulge | F1 |
+| C451 taller than C151 and C251, though all are listed as 10µF 50V | May have been replaced before | — |
+
+No burn marks were seen on R909–R912, R915 or R916, which does not show that they are not open. The tops of C821 and C822 could not be judged well enough to clear them.
 
 ## The Shorted Pair Was Side A (Q903 + Q905)
 
@@ -113,9 +129,9 @@ The new FETs were not shorted afterwards. What follows from that:
 |----|--------------|----------------|-----|---------------|
 | A1 | Supply current limit below normal idle | 2 | Weak to moderate | Stage A rail currents, then Stage C |
 | A2 | Replacement FETs not on the heatsink | 2 | Moderate if true | Answer the question |
-| A3 | Replacement FETs unsuitable (standard threshold, counterfeit) | 2 | Moderate | Identify the part; gate voltage vs datasheet |
-| A4 | Uninsulated FET tabs on the heatsink | 2 | Weak to moderate | B+ to heatsink resistance, Stage B |
-| A5 | Rework fault at the FET pads | 2 | Moderate | Phase 0.1, Stage B |
+| A3 | Replacement FETs unsuitable (standard threshold, counterfeit) | 2 | Weak | Part identified; keep the terminals above 11V |
+| A4 | Uninsulated FET tabs on the heatsink | 2 | Ruled out: plastic packages | — |
+| A5 | Rework fault at the FET pads or T901 | 2 | Moderate to strong | Phase 0.1, Stage B |
 | B1 | Open 2.2Ω gate resistor (R909–R912) | 2 | Moderate to strong | Phase 1.1, Phase 5.4 |
 | B2 | Turn-off transistor Q901 or Q902 not working | 1 and 2 | Strong | Phase 5.4 with 10nF |
 | B3 | One side has no drive (D901/D902, R905/R906, Q901/Q902 shorted, IC920 output) | 1 and 2 | Moderate to strong | Phase 5.3, Phase 5.4 |
@@ -151,12 +167,15 @@ These need no further fault on the board. Rule them out first because they cost 
 
 ### A3. Unsuitable Replacement FETs
 
-- **Mechanism:** The original 2SK3662 is a logic-level part. A standard-threshold part (2–4V) is only partly on with 6V of gate drive. Counterfeit parts may have far higher on-resistance or gate charge than marked.
-- **For:** Common in this kind of repair; fits "hot at low power".
-- **Against:** At a full 14.4V the gate drive is about 12V, enough for most parts, so this alone would not explain a failure on a stiff supply.
-- **Test:** Read the part number, check the datasheet threshold, on-resistance at 4.5V drive and total gate charge.
+- **Fitted part:** onsemi FDPF041N06BL1-F154, 60V, 77A. Its threshold is 2–4V and its on-resistance is specified only at 10V drive ([onsemi datasheet](https://www.onsemi.com/pdf/datasheet/fdpf041n06bl1-f154-d.pdf)). **It is not a logic-level part.** An earlier version of this guide said that it was.
+- **Mechanism:** The original 2SK3662 is a logic-level part. A standard-threshold part has no guaranteed on-resistance with 6V of gate drive. Counterfeit parts may have far higher on-resistance or gate charge than marked.
+- **For:** At the 8V of the second event, the gates saw only about 6V.
+- **Against:** At a full 14.4V the gate drive is about 12V, enough for most parts, so this alone would not explain a failure on a stiff supply. Even at 6V, a typical part should carry the 1.2A that the supply allowed. The gate charge is lower than the original's (53nC typical against about 91nC), so the drive circuit is not overloaded. The parts came from an authorized distributor, so counterfeits are very unlikely.
+- **Test:** None needed. The FETs can be used again if they pass a bench test, with at least 11V at the amplifier's terminals.
 
 ### A4. Uninsulated Tabs on the Heatsink
+
+**Ruled out:** the replacement FETs have all-plastic packages. Kept here for reference.
 
 - **Mechanism:** All four FETs share one heatsink. Metal tabs are the drain, so bare tabs join the two ends of the primary together and the transformer is shorted.
 - **For:** A classic cause of instant failure after FET replacement.
@@ -166,6 +185,7 @@ These need no further fault on the board. Rule them out first because they cost 
 ### A5. Rework Fault
 
 - **Mechanism:** Solder bridge between gate and drain pads, lifted gate pad, or cracked joint from removing the originals.
+- **For:** The photos show solder debris at the Q903 gate and poor joints on the T901 primary. The debris may date from removing the FETs after the second event, so it does not prove a fault during it.
 - **Test:** Magnified inspection; gate pad to GND reads about 470Ω on all four with the FETs fitted.
 
 ---

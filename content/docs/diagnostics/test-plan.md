@@ -36,8 +36,8 @@ See [Possible Failure Modes]({{< relref "/docs/diagnostics/failure-modes" >}}) f
 | Question | Why it matters | Answer |
 |----------|----------------|--------|
 | Which part actually smoked? | Narrows the fault. Inspect R915/R916, R909–R912, R905/R906 and the FET bodies under magnification | |
-| Which FETs are fitted now? | The original 2SK3662 is a logic-level part in a fully insulated package | |
-| Do the fitted FETs have exposed metal tabs? | Bare tabs on the shared heatsink short the two primary ends together | |
+| Which FETs are fitted now? | The original 2SK3662 is a logic-level part in a fully insulated package | onsemi FDPF041N06BL1-F154, bought from DigiKey. Standard threshold (2–4V), not logic-level. Now removed from the board. See [A3]({{< relref "/docs/diagnostics/failure-modes" >}}#a3-unsuitable-replacement-fets) |
+| Do the fitted FETs have exposed metal tabs? | Bare tabs on the shared heatsink short the two primary ends together | No, all plastic |
 | Were the FETs clamped to the heatsink during the last test? | A TO-220 in free air overheats at a few watts | |
 
 ## Bench Supply for This Repair
@@ -71,6 +71,24 @@ To confirm before use: note the exact model number, the per-channel current rati
 - [ ] Disconnect RCA inputs
 - [ ] Have a way to switch REM separately from B+ (a clip lead from B+ to REM)
 
+## Which Parts to Remove
+
+**Only the four switching FETs must come out.** Test everything else on the board first. Lift another part only when its row below says so, because each removal risks a pad.
+
+| Part | Remove? | When and why |
+|------|---------|--------------|
+| Q903–Q906 (FETs) | **Yes, always** | They stay out for Phases 0–5 and Stage A. Test them on the bench: gate to source and gate to drain open both ways, and with the gate shorted to the source, only the body diode from drain to source |
+| C821, C822 (220µF 6.3V) | **Recommended** | Main suspects for the pop, and they can vent at the base, where it does not show. Check the base, capacitance and ESR. Refit or replace them before applying any power, including Stage A |
+| D802, D803 (rectifiers) | If in doubt | An in-circuit test cannot show one open half. Lift them if Phase 2 reads oddly, or if C821 or C822 is damaged. Remove the heatsink screw first, so the leads are not strained. Refit before Stage C |
+| C934 (470µF 6.3V) | If in doubt | Its top looked uneven in a blurred photo. Remove it if it is domed or leaking |
+| R909–R912, R905, R906, C901, C902, D901, D902 | Only if a reading is wrong | They can be measured in place once the FETs are out |
+| Q901, Q902 | Only if a reading is doubtful | The 10nF test in step 5.4 is the better test, and needs them fitted |
+| R270 (and R170, R370, R470) | No | Measure in place. See [step 3.2](#32-channel-2-inspect-r270-closely) |
+| Q161, Q162 and the other output transistors | Only on a suspect channel | Remove them only on a channel that differs from the others in Phase 3.1 or Stage A |
+| T901, L920, IC920, op-amps, Q801, Q802 | No | Test in place. Remove one only when the tests point at it |
+
+Photograph each part before lifting it, and mark the polarity of capacitors and diodes. **Everything except the FETs must be back in place before Phase 5.**
+
 ---
 
 ## Phase 0: Visual & Basic Verification
@@ -89,7 +107,13 @@ Examine the entire board carefully under good lighting (magnification helps).
 | Vented, domed or leaking small electrolytics (the pop) | C821, C822 (6.3V, near the rectifiers) first; then C819, C820 | |
 | Physical damage to FET pads | Q903-Q906 locations | |
 | Solder bridges | IC920, FET pads | |
-| Signs of previous repair | Entire board | |
+| Solder debris at the Q903 gate | Gap between the gate copper and the ground copper beside it, and between the gate and drain pads | Photo: bead and bright specks. Clean, then re-check |
+| T901 primary joints | The three large joints beside TH920. Pin 1 (side A) is the worst | Photo: dull, browned flux; possible crack at pin 2. Reflow |
+| Solder spike by the fuse holder | Ground strip at the board edge, pointing at a fuse terminal | Photo: close, not touching. Trim |
+| Residue across the TH920 traces | Beside T901 | Photo: clean off |
+| C934 | Near C802 | Photo: top looks uneven, blurred |
+| C451 | Channel 4 input | Photo: taller than C151 and C251. Check value and polarity |
+| Signs of previous repair | Entire board | R270 (channel 2): see [step 3.2](#32-channel-2-inspect-r270-closely) |
 
 ### 0.2 Basic Continuity (Power Off, FETs Removed)
 
@@ -240,6 +264,20 @@ The output transistors have only been short-tested so far. These checks look for
 | Q157 / Q158 diode test | | | | | 0.5-0.7V each junction |
 
 A power-off test cannot show a bias fault or a transistor that leaks only under voltage. Stage A below tests for those. Remove output transistors for out-of-circuit testing only on a channel that reads differently from the others here or in Stage A.
+
+### 3.2 Channel 2: Inspect R270 Closely
+
+Photos show flux residue around all three R270 joints. The same joints on channel 1 look clean. It may have been resoldered during this repair, but that is not certain, so **treat channel 2 as possibly repaired before**.
+
+| Check | Expected | Actual | Pass/Fail |
+|-------|----------|--------|-----------|
+| R270 joints, magnified, after cleaning off the flux | Smooth and shiny, no ring crack, no solder bridge | | |
+| R270 body | No crack or discoloration; same value marking as R170 | | |
+| R270, each half (subtract the reading with the probes touching) | ~0.1Ω, same as R170, R370 and R470 | | |
+| Q261 / Q262 | Same part numbers as the other channels: 2SC5100 / 2SA1908 | | |
+| R268, R269, R279 | 2.2Ω, not discolored | | |
+
+In Stage A, read channel 2 first.
 
 ---
 
@@ -470,7 +508,8 @@ This needs a dual (±) bench supply (see "Bench Supply for This Repair" above), 
 ### Stage B: Fit the FETs
 
 - [ ] FETs are known good. The set that went through the second smoke event is suspect even though none shorted; re-test or replace
-- [ ] FETs are logic-level (4V drive) types, 60V or more
+- [ ] FETs are 60V or more. Logic-level (4V drive) is preferred. The FDPF041N06BL1 is not logic-level, so use it only with at least 11V at the amplifier's terminals
+- [ ] FET footprints cleaned, no solder debris around the gate pads
 - [ ] If the package has a metal tab, an insulator is fitted under each one
 - [ ] FETs clamped to the heatsink
 - [ ] B+ terminal to heatsink does not read near 0Ω

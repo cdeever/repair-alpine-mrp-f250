@@ -69,13 +69,13 @@ Values from Toshiba datasheet summaries; confirm against the datasheet before ch
 
 | Part Number | Manufacturer | Notes |
 |-------------|--------------|-------|
-| FDPF041N06BL1 | ON Semi | Logic-level, insulated TO-220F package. Check that its gate charge is not much higher than the original |
+| FDPF041N06BL1 | onsemi | **Usable, with care:** insulated TO-220F package, 60V, 77A, 53nC typical gate charge. Standard threshold (2–4V), **not logic-level**; on-resistance is specified only at 10V drive ([onsemi datasheet](https://www.onsemi.com/pdf/datasheet/fdpf041n06bl1-f154-d.pdf)). Keep at least 11V at the amplifier's terminals |
 | IRFZ44N | Various | **Not recommended:** standard threshold (2-4V), live metal tab |
 | FQP50N06 | Fairchild | **Not recommended:** standard threshold (2-4V), live metal tab |
 
 {{< hint warning >}}
 **Critical: Gate Threshold Voltage**
-The gate high level is about 2V below the supply: roughly 12V at 14.4V, 8V at the 10.5V minimum, and only 6V if a bench supply sags to 8V. A standard-threshold FET is only partly on at those lower levels and overheats. Use a logic-level part.
+The gate high level is about 2V below the supply: roughly 12V at 14.4V, 8V at the 10.5V minimum, and only 6V if a bench supply sags to 8V. A standard-threshold FET has no guaranteed on-resistance at those lower levels and may overheat under load. Prefer a logic-level part.
 {{< /hint >}}
 
 {{< hint danger >}}
